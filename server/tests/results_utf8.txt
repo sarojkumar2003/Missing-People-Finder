@@ -1,0 +1,6 @@
+﻿[dotenv@17.3.1] injecting env (0) from .env -- tip: ΓÜÖ∩╕Å  write to custom object with { processEnv: myObject }
+Connected to MongoDB for Case validation tests...
+Γ£à PASS: "Invalid Age (500)" failed as expected. Error: Case validation failed: age: Age cannot exceed 120 years
+Γ£à PASS: "Invalid Age (-5)" failed as expected. Error: Case validation failed: age: Age cannot be negative
+Γ£à PASS: "Invalid Name (Numeric only)" failed as expected. Error: Case validation failed: fullName: 12334 is not a valid name! Names must contain at least one letter.
+Γ£à PASS: "Valid Case" validated successfully.
