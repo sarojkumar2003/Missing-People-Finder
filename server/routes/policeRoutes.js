@@ -45,6 +45,9 @@ router.post("/found-entry", policeController.createFoundEntry);
 // PUT /api/police/cases/:id/status
 router.put("/cases/:id/status", policeController.updateCaseStatus);
 
+// POST /api/police/update-location
+router.post("/update-location", policeController.updateLocation);
+
 
 // ======================================
 // FINGERPRINT VERIFICATION
@@ -55,6 +58,7 @@ router.put("/cases/:id/status", policeController.updateCaseStatus);
 if (policeController.verifyFingerprint) {
   router.post(
     "/fingerprint-verify",
+    upload.single("biometric"),
     policeController.verifyFingerprint
   );
 }

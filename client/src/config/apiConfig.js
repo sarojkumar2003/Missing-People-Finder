@@ -26,7 +26,7 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
 
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -58,7 +58,7 @@ api.interceptors.response.use(
 
       // Unauthorized (token expired or invalid)
       if (status === 401) {
-        localStorage.removeItem("token");
+        sessionStorage.removeItem("token");
 
         if (window.location.pathname !== "/login") {
           window.location.href = "/login";

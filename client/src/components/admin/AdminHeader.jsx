@@ -45,14 +45,14 @@ export default function AdminHeader({ title }) {
   return (
     <header className="admin-header relative z-40">
       <div className="flex items-center gap-4">
-        <button className="lg:hidden text-slate-600 hover:text-indigo-600 transition-colors">
+        <button className="lg:hidden text-slate-600 hover:text-purple-600 transition-colors">
           <Menu size={24} />
         </button>
         <h1 className="text-xl font-bold text-slate-800">{title || "Dashboard"}</h1>
       </div>
 
       <div className="flex items-center gap-6">
-        <form onSubmit={handleSearch} className="hidden md:flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-lg border border-slate-200 focus-within:border-indigo-300 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
+        <form onSubmit={handleSearch} className="hidden md:flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-lg border border-slate-200 focus-within:border-purple-300 focus-within:bg-white focus-within:ring-2 focus-within:ring-purple-100 transition-all">
           <Search size={18} className="text-slate-400" />
           <input 
             type="text" 
@@ -68,7 +68,7 @@ export default function AdminHeader({ title }) {
           <div className="relative" ref={notifRef}>
             <button 
               onClick={() => { setShowNotifications(!showNotifications); setShowProfileMenu(false); }}
-              className={`relative p-2 rounded-full transition-colors ${showNotifications ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100'}`}
+              className={`relative p-2 rounded-full transition-colors ${showNotifications ? 'bg-purple-50 text-purple-600' : 'text-slate-500 hover:bg-slate-100'}`}
             >
               <Bell size={20} />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white animate-pulse"></span>
@@ -79,7 +79,7 @@ export default function AdminHeader({ title }) {
               <div className="absolute right-0 mt-3 w-80 bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-top-2">
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                   <h3 className="font-bold text-slate-800 text-sm tracking-tight">System Alerts</h3>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded-full">3 New</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-purple-600 bg-purple-100 px-2 py-0.5 rounded-full">3 New</span>
                 </div>
                 <div className="max-h-80 overflow-y-auto">
                   <div className="p-4 border-b border-slate-50 hover:bg-slate-50 cursor-pointer transition-colors">
@@ -94,7 +94,7 @@ export default function AdminHeader({ title }) {
                   </div>
                 </div>
                 <div className="p-3 text-center border-t border-slate-100 bg-slate-50/50 hover:bg-slate-100 cursor-pointer transition-colors">
-                   <p className="text-xs font-bold text-indigo-600 flex items-center justify-center gap-1">View All Activity <ChevronRight size={14} /></p>
+                   <p className="text-xs font-bold text-purple-600 flex items-center justify-center gap-1">View All Activity <ChevronRight size={14} /></p>
                 </div>
               </div>
             )}
@@ -109,12 +109,12 @@ export default function AdminHeader({ title }) {
               className="flex items-center gap-3 pl-2 group outline-none"
             >
               <div className="text-right hidden sm:block">
-                <p className="text-sm font-semibold text-slate-800 leading-none group-hover:text-indigo-600 transition-colors">{currentUser?.name || 'Administrator'}</p>
+                <p className="text-sm font-semibold text-slate-800 leading-none group-hover:text-purple-600 transition-colors">{currentUser?.name || 'Administrator'}</p>
                 <p className="text-xs text-slate-500 mt-1 font-bold tracking-wide uppercase">
                   {currentUser?.isSuperAdmin ? <span className="text-purple-600 font-extrabold flex items-center gap-1 justify-end"><ShieldCheck size={12}/> Super Admin</span> : 'Administrator'}
                 </p>
               </div>
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${showProfileMenu ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-indigo-100 text-indigo-600 border border-indigo-200 group-hover:bg-indigo-200'}`}>
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${showProfileMenu ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' : 'bg-purple-100 text-purple-600 border border-purple-200 group-hover:bg-purple-200'}`}>
                 <User size={20} />
               </div>
             </button>
@@ -133,7 +133,7 @@ export default function AdminHeader({ title }) {
                  <div className="p-2">
                     <button 
                       onClick={() => { setShowProfileMenu(false); navigate('/admin/settings'); }}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-xl transition-colors"
                     >
                        <Settings size={16} /> Preferences
                     </button>

@@ -5,6 +5,7 @@ const router = express.Router();
 
 const userController = require("../controllers/userController");
 const authMiddleware = require("../middlewares/authMiddleware");
+const optionalAuthMiddleware = require("../middlewares/optionalAuthMiddleware");
 const roleMiddleware = require("../middlewares/roleMiddleware");
 const upload = require("../middlewares/uploadMiddleware");
 
@@ -18,8 +19,7 @@ const ROLES = require("../config/roles");
 // Create new case (with photo upload)
 router.post(
   "/cases",
-  authMiddleware,
-  roleMiddleware(ROLES.USER, ROLES.ADMIN, ROLES.POLICE, ROLES.FAMILY),
+  optionalAuthMiddleware, // allow anonymous uploads
   upload.single("photo"), // upload image
   userController.createCase
 );

@@ -15,6 +15,8 @@ import About from "../pages/users/About";
 import Cases from "../pages/users/Cases";
 import CaseDetail from "../pages/users/CaseDetail";
 import Contact from "../pages/users/Contact";
+import AlertTracker from "../pages/public/AlertTracker";
+import CitizenLocationFinder from "../pages/users/CitizenLocationFinder";
 
 // Family Pages
 import SearchPerson from "../pages/family/SearchPerson";
@@ -33,6 +35,7 @@ import FoundPersonEntry from "../pages/police/FoundPersonEntry";
 import ReportPerson from "../pages/police/ReportPerson";
 import RegistrySearch from "../pages/police/RegistrySearch";
 import PoliceNotifications from "../pages/police/PoliceNotifications";
+import BiometricSearch from "../pages/police/BiometricSearch";
 
 // Admin Pages
 import Dashboard from "../pages/admin/Dashboard";
@@ -41,6 +44,8 @@ import Reports from "../pages/admin/Reports";
 import Settings from "../pages/admin/Settings";
 import SystemLogs from "../pages/admin/SystemLogs";
 import MissingPersonsDB from "../pages/admin/MissingPersonsDB";
+import CitizenRegistry from "../pages/admin/CitizenRegistry";
+import CitizenDirectory from "../pages/admin/CitizenDirectory";
 
 export default function AppRoutes() {
   return (
@@ -60,6 +65,10 @@ export default function AppRoutes() {
       <Route path="/cases" element={<Cases />} />
       <Route path="/cases/:id" element={<CaseDetail />} />
       <Route path="/contact" element={<Contact />} />
+      {/* Public covert tracking link */}
+      <Route path="/alert/verify/:trackingId" element={<AlertTracker />} />
+      {/* Citizen location finder */}
+      <Route path="/find-location" element={<CitizenLocationFinder />} />
 
 
       {/* Family Routes */}
@@ -81,6 +90,7 @@ export default function AppRoutes() {
       <Route path="/police/report-person" element={<ProtectedRoute allowedRoles={['police']}><ReportPerson /></ProtectedRoute>} /> {/* Alias */}
       <Route path="/police/registry" element={<ProtectedRoute allowedRoles={['police']}><RegistrySearch /></ProtectedRoute>} />
       <Route path="/police/alerts" element={<ProtectedRoute allowedRoles={['police']}><PoliceNotifications /></ProtectedRoute>} />
+      <Route path="/police/biometric-search" element={<ProtectedRoute allowedRoles={['police']}><BiometricSearch /></ProtectedRoute>} />
 
       {/* Admin Routes */}
       <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
@@ -93,6 +103,8 @@ export default function AppRoutes() {
       <Route path="/admin/settings" element={<ProtectedRoute allowedRoles={['admin']}><Settings /></ProtectedRoute>} />
       <Route path="/admin/logs" element={<ProtectedRoute allowedRoles={['admin']}><SystemLogs /></ProtectedRoute>} />
       <Route path="/admin/missing-persons" element={<ProtectedRoute allowedRoles={['admin']}><MissingPersonsDB /></ProtectedRoute>} />
+      <Route path="/admin/citizen-registry" element={<ProtectedRoute allowedRoles={['admin']}><CitizenRegistry /></ProtectedRoute>} />
+      <Route path="/admin/citizen-directory" element={<ProtectedRoute allowedRoles={['admin']}><CitizenDirectory /></ProtectedRoute>} />
 
     </Routes>
   );

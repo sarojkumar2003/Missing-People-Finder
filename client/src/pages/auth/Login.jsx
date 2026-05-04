@@ -64,7 +64,14 @@ export default function Login() {
     setError("");
 
     try {
-      const res = await loginUser(formData);
+      // Map frontend tab names to backend role names
+      let mappedRole = activeTab;
+      if (activeTab === "citizen") mappedRole = "user";
+
+      const res = await loginUser({ 
+        ...formData, 
+        requiredRole: mappedRole 
+      });
 
       if (res.registrationRequired) {
         setIsRegistrationStep(true);
@@ -98,7 +105,7 @@ export default function Login() {
           setBlockTimer(err.response.data.timeLeft);
           setError(err.response.data.message || `Login blocked. Try again in ${err.response.data.timeLeft}s.`);
       } else {
-          setError(err.message || "Invalid email or password");
+          setError(err.response?.data?.message || err.message || "Invalid email or password");
       }
     } finally {
       setIsLoading(false);

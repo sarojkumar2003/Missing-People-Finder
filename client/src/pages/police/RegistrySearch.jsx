@@ -104,61 +104,59 @@ export default function RegistrySearch() {
         <div className="grid grid-cols-12 gap-6 lg:gap-10">
           {/* Left: Tactical Filters Sidebar */}
           <div className="col-span-12 lg:col-span-4 xl:col-span-3">
-            <div className="bg-slate-900 rounded-[2.5rem] p-6 lg:p-8 text-white shadow-2xl shadow-slate-900/40 sticky top-8 border border-white/5 overflow-hidden">
-              {/* Grid Background Effect */}
-              <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(#ffffff 0.5px, transparent 0.5px)', backgroundSize: '20px 20px' }} />
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 sticky top-8">
               
               <div className="relative z-10">
-                <div className="flex items-center justify-between mb-8">
-                  <h3 className="text-[10px] font-black text-blue-400 uppercase tracking-[0.3em] flex items-center gap-3">
-                    <Filter size={16} /> Forensic Parameters
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <Filter size={16} className="text-blue-600" /> Search Parameters
                   </h3>
-                  <button onClick={resetFilters} className="p-2 hover:bg-white/10 rounded-lg transition-colors text-white/40 hover:text-white">
+                  <button onClick={resetFilters} className="p-2 hover:bg-slate-100 rounded-md transition-colors text-slate-400 hover:text-slate-600" title="Reset Filters">
                     <RotateCcw size={16} />
                   </button>
                 </div>
 
-                <div className="space-y-8">
-                  <div className="space-y-3">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Operational Search</label>
+                <div className="space-y-6">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-slate-600 block">Name or ID</label>
                     <div className="relative group">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-blue-400 transition-colors" size={16} />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                       <input 
                         name="name" value={filters.name} onChange={handleFilterChange}
-                        placeholder="Search ID/Name..." 
-                        className="w-full bg-slate-800/50 border border-slate-700/50 text-white rounded-xl pl-10 pr-4 py-3 h-12 outline-none focus:border-blue-500/50 focus:ring-4 focus:ring-blue-500/10 transition-all text-xs font-medium placeholder:text-slate-600" 
+                        placeholder="Search..." 
+                        className="w-full bg-white border border-slate-300 text-slate-900 rounded-xl pl-10 pr-4 h-11 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-sm font-medium placeholder:text-slate-400" 
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="space-y-2">
-                      <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Min Age</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-slate-600 block">Min Age</label>
                       <input 
                         type="number" name="ageMin" value={filters.ageMin} onChange={handleFilterChange}
-                        placeholder="0" className="w-full bg-slate-800/50 border border-slate-700/50 text-white rounded-xl px-2 py-3 outline-none focus:border-blue-500/50 transition-all h-12 text-center text-xs font-bold" 
+                        placeholder="0" className="w-full bg-white border border-slate-300 text-slate-900 rounded-xl px-3 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all h-11 text-center text-sm font-medium" 
                       />
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Max Age</label>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-slate-600 block">Max Age</label>
                       <input 
                         type="number" name="ageMax" value={filters.ageMax} onChange={handleFilterChange}
-                        placeholder="99" className="w-full bg-slate-800/50 border border-slate-700/50 text-white rounded-xl px-2 py-3 outline-none focus:border-blue-500/50 transition-all h-12 text-center text-xs font-bold" 
+                        placeholder="99" className="w-full bg-white border border-slate-300 text-slate-900 rounded-xl px-3 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all h-11 text-center text-sm font-medium" 
                       />
                     </div>
                   </div>
 
-                  <div className="space-y-3">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Gender Profile</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-slate-600 block">Gender</label>
                     <div className="grid grid-cols-2 gap-2">
                        {['any', 'male', 'female', 'other'].map(g => (
                          <button 
                             key={g}
                             onClick={() => setFilters(prev => ({...prev, gender: g}))}
-                            className={`px-3 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border ${
+                            className={`px-3 py-2.5 rounded-xl text-xs font-bold uppercase transition-all border ${
                               filters.gender === g 
-                              ? "bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-600/30 scale-105" 
-                              : "bg-slate-800/50 border-slate-700/50 text-slate-500 hover:border-slate-600"
+                              ? "bg-blue-50 border-blue-200 text-blue-700" 
+                              : "bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
                             }`}
                          >
                            {g}
@@ -167,11 +165,11 @@ export default function RegistrySearch() {
                     </div>
                   </div>
 
-                  <div className="space-y-3">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Registry Type</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-slate-600 block">Registry Type</label>
                     <select 
                       name="caseType" value={filters.caseType} onChange={handleFilterChange}
-                      className="w-full bg-slate-800/50 border border-slate-700/50 text-white rounded-2xl px-5 py-4 outline-none focus:border-blue-500/50 appearance-none font-bold text-sm h-14"
+                      className="w-full bg-white border border-slate-300 text-slate-900 rounded-xl px-4 h-11 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 appearance-none font-medium text-sm"
                     >
                       <option value="any">GLOBAL ARCHIVES</option>
                       <option value="missing">MISSING PERSONS</option>
@@ -179,14 +177,14 @@ export default function RegistrySearch() {
                     </select>
                   </div>
 
-                  <div className="space-y-3">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Biometric Markers</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-slate-600 block">Distinguishing Marks</label>
                     <div className="relative">
-                      <Fingerprint className="absolute left-4 top-4 text-slate-500" size={18} />
+                      <Fingerprint className="absolute left-3 top-3 text-slate-400" size={16} />
                       <textarea 
                         name="marks" value={filters.marks} onChange={handleFilterChange}
-                        placeholder="Scan for scars, tattoos, distinctive features..." 
-                        className="w-full bg-slate-800/50 border border-slate-700/50 text-white rounded-2xl pl-12 pr-4 py-4 h-32 resize-none outline-none focus:border-blue-500/50 transition-all font-medium placeholder:text-slate-600 text-sm leading-relaxed"
+                        placeholder="Scars, tattoos, birthmarks..." 
+                        className="w-full bg-white border border-slate-300 text-slate-900 rounded-xl pl-10 pr-4 py-3 h-28 resize-none outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-medium placeholder:text-slate-400 text-sm leading-relaxed"
                       ></textarea>
                     </div>
                   </div>
@@ -262,11 +260,11 @@ export default function RegistrySearch() {
                   <Link 
                     to={`/police/case-details/${c._id}`}
                     key={c._id} 
-                    className="group bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-blue-600/10 transition-all duration-500 block relative"
+                    className="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-lg hover:shadow-blue-600/10 transition-all duration-500 block relative"
                   >
                     <div className="aspect-[4/5] relative overflow-hidden">
                       {c.photo
-                        ? <img src={getPhotoUrl(c.photo)} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 grayscale group-hover:grayscale-0" />
+                        ? <img src={getPhotoUrl(c.photo)} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" />
                         : <div className="w-full h-full bg-slate-200 flex items-center justify-center"><User size={64} className="text-slate-300" /></div>
                       }
                       
@@ -284,7 +282,7 @@ export default function RegistrySearch() {
                             <span className="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]" />
                             <span className="text-[10px] font-black text-blue-400 uppercase tracking-widest font-mono">ID: {c._id.substring(0, 8)}</span>
                          </div>
-                         <h2 className="text-2xl font-black text-white tracking-tighter leading-tight group-hover:text-blue-400 transition-colors uppercase italic">{c.fullName}</h2>
+                         <h2 className="text-xl font-bold text-white tracking-tight leading-tight group-hover:text-blue-300 transition-colors">{c.fullName}</h2>
                          <div className="mt-4 flex items-center gap-4">
                             <div className="flex items-center gap-2 text-white/60">
                                <MapPin size={14} className="text-blue-400" />
@@ -299,8 +297,8 @@ export default function RegistrySearch() {
 
                     <div className="p-8 space-y-6 bg-white transition-colors group-hover:bg-slate-50/50">
                        <div className="flex items-center justify-between">
-                          <div className="space-y-1">
-                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Forensic Profile</p>
+                           <div className="space-y-1.5">
+                             <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest">Profile Info</p>
                              <div className="flex items-center gap-3">
                                 <span className="text-sm font-bold text-slate-900">{c.age} Y/O</span>
                                 <span className="w-1 h-1 rounded-full bg-slate-300" />

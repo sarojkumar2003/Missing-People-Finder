@@ -57,7 +57,9 @@ export const verifyCaseStatus = async (id, verificationData) => {
 // ===============================
 export const verifyPersonFingerprint = async (fingerprintData) => {
   try {
-    const res = await api.post("/police/fingerprint-verify", fingerprintData);
+    const res = await api.post("/police/fingerprint-verify", fingerprintData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return res.data;
   } catch (error) {
     console.error("Police: Fingerprint verification failed:", error.response?.data || error.message);
@@ -135,6 +137,19 @@ export const updateCaseStatus = async (id, statusData) => {
     return res.data;
   } catch (error) {
     console.error("Police: Update case status failed:", error.response?.data || error.message);
+    throw error.response?.data || error;
+  }
+};
+
+// ===============================
+// UPDATE POLICE LOCATION
+// ===============================
+export const updatePoliceLocation = async (locationData) => {
+  try {
+    const res = await api.post("/police/update-location", locationData);
+    return res.data;
+  } catch (error) {
+    console.error("Police: Update location failed:", error.response?.data || error.message);
     throw error.response?.data || error;
   }
 };

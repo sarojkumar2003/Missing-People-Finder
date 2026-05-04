@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Search, User, Menu } from "lucide-react";
+import { Bell, Search, User, Menu, MapPin } from "lucide-react";
+import useSystemLocation from "../../hooks/useSystemLocation";
 import "../../styles/PoliceDashboard.css";
 
 export default function PoliceHeader({ title }) {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
+  const systemLocation = useSystemLocation("Downtown Sector 4");
   
   // Get officer data from localStorage (set during login)
   const userStr = localStorage.getItem("user");
@@ -55,8 +57,8 @@ export default function PoliceHeader({ title }) {
               <p className="text-sm font-bold text-slate-900 leading-none group-hover:text-blue-700 transition-colors">
                 {user?.name || "Officer Terminal"}
               </p>
-              <p className="text-[11px] font-bold text-blue-600 uppercase mt-1 tracking-wider">
-                {user?.role === "police" ? `Badge #${user._id.slice(-4).toUpperCase()}` : "Active Duty"}
+              <p className="text-[11px] font-bold text-blue-600 uppercase mt-1 tracking-wider flex items-center gap-1 justify-end">
+                <MapPin size={10} /> {systemLocation.name}
               </p>
             </div>
             <div className="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center text-blue-700 border border-blue-100 shadow-sm group-hover:bg-blue-600 group-hover:text-white transition-all">

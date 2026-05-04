@@ -14,7 +14,9 @@ export default function Cases() {
     const fetchCases = async () => {
       try {
         const data = await getCases();
-        setCases(data);
+        // Sort newest first
+        const sorted = [...data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        setCases(sorted);
       } catch (error) {
         console.error("Failed to load cases");
       } finally {

@@ -7,10 +7,8 @@ const adminController = require("../controllers/adminController");
 const logController = require("../controllers/logController");
 const authMiddleware = require("../middlewares/authMiddleware");
 const roleMiddleware = require("../middlewares/roleMiddleware");
-const ROLES = require("../config/roles");
-
-
-// ======================================
+const upload = require("../middlewares/uploadMiddleware");
+const ROLES = require("../config/roles");// ======================================
 // ADMIN PROTECTED ROUTES
 // ======================================
 
@@ -20,6 +18,38 @@ router.get(
   authMiddleware,
   roleMiddleware(ROLES.ADMIN),
   adminController.getAllUsers
+);
+
+// Create citizen record (NEW dummy biometric data)
+router.post(
+  "/citizen-records",
+  authMiddleware,
+  upload.fields([{ name: "fingerprintImage", maxCount: 1 }, { name: "photoImage", maxCount: 1 }]),
+  adminController.createCitizenRecord
+);
+
+// Get all citizen records
+router.get(
+  "/citizens",
+  authMiddleware,
+  roleMiddleware(ROLES.ADMIN),
+  adminController.getAllCitizens
+);
+
+// Update citizen record
+router.put(
+  "/citizens/:id",
+  authMiddleware,
+  roleMiddleware(ROLES.ADMIN),
+  adminController.updateCitizenRecord
+);
+
+// Delete citizen record
+router.delete(
+  "/citizens/:id",
+  authMiddleware,
+  roleMiddleware(ROLES.ADMIN),
+  adminController.deleteCitizenRecord
 );
 
 // Create police profile (existing)

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { getCaseById } from "../../services/caseService";
-import { ArrowLeft, User, MapPin, Calendar, Phone, FileText, Shield } from "lucide-react";
+import { ArrowLeft, User, MapPin, Calendar, Phone, FileText, Shield, Maximize, Printer } from "lucide-react";
+import PhotoLightbox from "../../components/PhotoLightbox";
+import MissingPoster from "../../components/MissingPoster";
 
 const API_URL = "http://localhost:5000";
 
@@ -20,6 +22,7 @@ export default function CaseDetail() {
   const [caseData, setCaseData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
     const fetchCase = async () => {
@@ -60,27 +63,50 @@ export default function CaseDetail() {
 
   return (
     <div className="min-h-screen bg-slate-50 pt-24 pb-16 font-sans">
-      <div className="max-w-4xl mx-auto px-6">
+      <MissingPoster caseData={caseData} />
+      <div className="max-w-4xl mx-auto px-6 print:hidden">
 
-        {/* Back */}
-        <Link
-          to="/my-cases"
-          className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-purple-600 transition mb-8"
-        >
-          <ArrowLeft size={16} />
-          Back to Cases
-        </Link>
+        {/* Top Actions */}
+        <div className="flex items-center justify-between mb-8">
+          <Link
+            to="/my-cases"
+            className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-purple-600 transition"
+          >
+            <ArrowLeft size={16} />
+            Back to Cases
+          </Link>
+          <button
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 text-sm font-bold bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl hover:bg-slate-50 hover:text-purple-700 transition shadow-sm"
+          >
+            <Printer size={16} />
+            Generate Printable Poster
+          </button>
+        </div>
 
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
 
           {/* Photo Banner */}
-          <div className="relative w-full h-72 bg-slate-100">
+          <div className="relative w-full h-72 bg-slate-100 group">
             {photoUrl ? (
-              <img
-                src={photoUrl}
-                alt={caseData.fullName}
-                className="w-full h-full object-cover"
-              />
+              <>
+                <img
+                  src={photoUrl}
+                  alt={caseData.fullName}
+                  className="w-full h-full object-cover cursor-zoom-in"
+                  onClick={() => setLightboxOpen(true)}
+                />
+                <div 
+                  className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none"
+                >
+                  <button 
+                    onClick={() => setLightboxOpen(true)}
+                    className="bg-white/20 text-white backdrop-blur-md px-6 py-2 rounded-xl font-bold border border-white/50 flex items-center gap-2 pointer-events-auto shadow-2xl hover:bg-white/30 transition-all cursor-pointer"
+                  >
+                    <Maximize size={18} /> View Full Screen
+                  </button>
+                </div>
+              </>
             ) : (
               <div className="w-full h-full flex items-center justify-center text-slate-300">
                 <User size={96} />
@@ -109,6 +135,9 @@ export default function CaseDetail() {
               </span>
               <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold capitalize">
                 {caseData.caseType === "found" ? "Found Person" : "Missing Person"}
+              </span>
+              <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 border border-blue-100 text-xs font-mono font-bold tracking-tight">
+                ID: {caseData._id}
               </span>
             </div>
 
@@ -148,6 +177,21 @@ export default function CaseDetail() {
               {/* Jurisdiction */}
               {caseData.jurisdiction && <InfoRow icon={<MapPin size={18} />} label="Jurisdiction" value={caseData.jurisdiction} />}
 
+              {/* Uploaded On */}
+              {caseData.createdAt && (
+                <InfoRow
+                  icon={<Calendar size={18} />}
+                  label="Uploaded On"
+                  value={new Date(caseData.createdAt).toLocaleDateString("en-IN", { 
+                    year: "numeric", 
+                    month: "long", 
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                  })}
+                />
+              )}
+
             </div>
 
             {/* Identifying Marks */}
@@ -186,10 +230,29 @@ export default function CaseDetail() {
               </div>
             )}
 
+            {/* Reporter Info */}
+            {(caseData.reporterName || caseData.reporterPhone) && (
+              <div className="pt-6 border-t border-slate-100">
+                <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">Reporter Details</h3>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {caseData.reporterName && <InfoRow icon={<User size={18} />} label="Name" value={caseData.reporterName} />}
+                  {caseData.reporterPhone && <InfoRow icon={<Phone size={18} />} label="Phone" value={caseData.reporterPhone} />}
+                </div>
+              </div>
+            )}
+
           </div>
         </div>
-
       </div>
+
+      {lightboxOpen && photoUrl && (
+        <PhotoLightbox
+          imageUrl={photoUrl}
+          altText={caseData.fullName}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
+
     </div>
   );
 }

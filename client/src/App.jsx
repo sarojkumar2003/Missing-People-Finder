@@ -2,6 +2,7 @@ import { useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import AppRoutes from "./routes/AppRoutes";
+import { Toaster } from "react-hot-toast";
 
 function App() {
   const location = useLocation();
@@ -21,6 +22,7 @@ function App() {
       {/* Footer - Hidden for dashboard pages */}
       {!isDashboardPath && <Footer />}
 
+      <Toaster position="top-right" />
     </div>
   );
 }

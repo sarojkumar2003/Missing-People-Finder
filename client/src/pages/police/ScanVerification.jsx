@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import PoliceLayout from "../../components/police/PoliceLayout";
 import { matchFace } from "../../services/aiService";
 import { Camera, Upload, ShieldCheck, Activity, Search, AlertCircle, CheckCircle, XCircle } from "lucide-react";
 import "../../styles/PoliceDashboard.css";
 
 export default function ScanVerification() {
+  const navigate = useNavigate();
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
   const [result, setResult] = useState(null);
@@ -17,6 +19,7 @@ export default function ScanVerification() {
       setPreview(URL.createObjectURL(file));
       setResult(null);
     }
+    e.target.value = null;
   };
 
   const handleScan = async () => {
@@ -136,9 +139,13 @@ export default function ScanVerification() {
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Case ID</p>
                                 <p className="text-sm font-bold text-slate-700">{result.person?.caseId}</p>
                              </div>
-                             <div className="flex items-end">
-                                <button className="text-[10px] font-black underline text-blue-600 hover:text-blue-800 tracking-widest uppercase">
-                                    Open Case Details
+                             <div className="flex items-end mt-4">
+                                <button 
+                                  onClick={() => navigate(`/police/case-details/${result.person?.caseId}`)}
+                                  className="w-full justify-center police-btn police-btn-primary shadow-sm"
+                                  disabled={result.person?.caseId === "NO_ACTIVE_CASE" || result.person?.caseId === "N/A"}
+                                >
+                                    OPEN CASE DOSSIER
                                 </button>
                              </div>
                         </div>

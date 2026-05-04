@@ -10,7 +10,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, "Name is required"],
       minlength: [5, "Name must be at least 5 characters long"],
-      match: [/^[a-zA-Z0-9 ]+$/, "Name can only contain letters, numbers, and spaces"],
+      match: [/^(?=.*[a-zA-Z])[a-zA-Z0-9 ]+$/, "Name must contain at least one letter and no special characters"],
       trim: true,
     },
 
@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: [true, "Password is required"],
-      minlength: 6,
+      minlength: [8, "Password must be at least 8 characters long"],
       select: false,
     },
 
@@ -111,6 +111,13 @@ const userSchema = new mongoose.Schema(
     loginBlockedUntil: {
       type: Date,
       default: null,
+    },
+    
+    lastLocation: {
+      lat: { type: Number, default: null },
+      lng: { type: Number, default: null },
+      name: { type: String, default: "" },
+      updatedAt: { type: Date, default: null }
     },
   },
   { timestamps: true }

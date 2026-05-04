@@ -44,6 +44,7 @@ export default function FoundPersonEntry() {
       setPhoto(file);
       setPhotoPreview(URL.createObjectURL(file));
     }
+    e.target.value = null;
   };
 
   const startFingerprintScan = () => {

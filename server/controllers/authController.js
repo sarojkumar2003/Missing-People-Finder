@@ -26,7 +26,7 @@ const generateToken = (user) => {
     },
     process.env.JWT_SECRET,
     {
-      expiresIn: "7d"
+      expiresIn: "60m"
     }
   );
 };
@@ -58,12 +58,21 @@ exports.register = async (req, res, next) => {
       });
     }
 
-    // Alphanumeric + spaces validation
-    const nameRegex = /^[a-zA-Z0-9 ]+$/;
+    // Alphanumeric + spaces validation (Requires at least one letter)
+    const nameRegex = /^(?=.*[a-zA-Z])[a-zA-Z0-9 ]+$/;
     if (!nameRegex.test(name)) {
       return res.status(400).json({
         success: false,
-        message: "Name can only contain letters, numbers, and spaces"
+        message: "Name must contain at least one letter and no special characters"
+      });
+    }
+
+    // Password complexity validation (Min 8 chars, 1 letter, 1 number)
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+    if (!passwordRegex.test(password)) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters long and contain both letters and numbers"
       });
     }
 
@@ -122,7 +131,7 @@ exports.login = async (req, res, next) => {
 
   try {
 
-    const { email, password } = req.body;
+    const { email, password, requiredRole } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({
@@ -138,6 +147,14 @@ exports.login = async (req, res, next) => {
       return res.status(401).json({
         success: false,
         message: "Invalid credentials"
+      });
+    }
+
+    // Role Validation
+    if (requiredRole && user.role !== requiredRole) {
+      return res.status(403).json({
+        success: false,
+        message: `Incorrect role selected. This account is registered as ${user.role.toUpperCase()}. Please choose the correct login type.`
       });
     }
 

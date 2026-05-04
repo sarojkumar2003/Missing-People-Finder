@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getCases } from "../../services/caseService";
 import { Search, MapPin, User, ChevronRight, Activity } from "lucide-react";
+import PhotoLightbox from "../../components/PhotoLightbox";
 
 const API_URL = "http://localhost:5000";
 
@@ -9,12 +10,15 @@ export default function MyCases() {
 
   const [cases, setCases] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
 
   useEffect(() => {
     const fetchCases = async () => {
       try {
         const data = await getCases();
-        setCases(data);
+        const sorted = [...data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        setCases(sorted);
       } catch (error) {
         console.error("Failed to fetch cases");
       } finally {
@@ -78,7 +82,18 @@ export default function MyCases() {
               >
 
                 {/* Photo */}
-                <div className="relative aspect-square w-full bg-slate-100 overflow-hidden">
+                <div 
+                  className="relative aspect-square w-full bg-slate-100 overflow-hidden cursor-zoom-in"
+                  onClick={(e) => {
+                    if (item.photo) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const photoUrl = item.photo.startsWith("http") ? item.photo : `${API_URL}${item.photo}`;
+                      setSelectedImage({ url: photoUrl, alt: item.fullName });
+                      setLightboxOpen(true);
+                    }
+                  }}
+                >
                   {item.photo ? (
                     <img
                       src={item.photo.startsWith("http") ? item.photo : `${API_URL}${item.photo}`}
@@ -146,6 +161,14 @@ export default function MyCases() {
         )}
 
       </div>
+
+      {lightboxOpen && selectedImage && (
+        <PhotoLightbox
+          imageUrl={selectedImage.url}
+          altText={selectedImage.alt}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
 
     </div>
   );

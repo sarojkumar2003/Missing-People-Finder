@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { getSystemLogs } from "../../services/adminService";
-import { Activity, Search, ServerCrash, Clock, Shield } from "lucide-react";
+import { Activity, Search, ServerCrash, Clock, Shield, Download } from "lucide-react";
 import AdminLayout from "../../components/admin/AdminLayout";
 
 export default function SystemLogs() {
@@ -30,14 +30,33 @@ export default function SystemLogs() {
       (log.performedBy && log.performedBy.name.toLowerCase().includes(search.toLowerCase()))
   );
 
+  const handleExportCSV = () => {
+    const headers = ["Timestamp", "Action", "Details", "Performer", "Email"];
+    const rows = filteredLogs.map(log => [
+      new Date(log.createdAt).toISOString(),
+      `"${log.action || ''}"`,
+      `"${(log.details || '').replace(/"/g, '""')}"`,
+      `"${log.performedBy?.name || 'System'}"`,
+      `"${log.performedBy?.email || 'automated-task@system'}"`
+    ]);
+    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `system_logs_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <AdminLayout title="System Activity Audit">
-      <div className="bg-white shadow-sm border border-slate-200 rounded-2xl p-6 sm:p-8">
+      <div className="workstation-card p-6 sm:p-8">
         
         {/* Header & Description */}
         <div className="mb-8">
            <h1 className="text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-3">
-             <Shield className="text-indigo-600" size={24} />
+             <Shield className="text-purple-600" size={24} />
              System Activity Logs
            </h1>
            <p className="text-slate-500 text-sm mt-1">Full audit trail of administrative actions, security events, and system changes.</p>
@@ -54,18 +73,24 @@ export default function SystemLogs() {
               placeholder="Search by action, details, or performer..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+              className="w-full border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition"
             />
           </div>
           <div className="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600">
              <Activity size={16} />
              <span>{filteredLogs.length} Records Found</span>
           </div>
+          <button 
+             onClick={handleExportCSV} 
+             className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-bold transition shadow-sm ml-auto md:ml-0"
+           >
+             <Download size={16} /> Export Logs
+          </button>
         </div>
 
         {/* Logs Table */}
-        <div className="admin-table-container">
-          <table className="admin-table">
+        <div className="overflow-x-auto">
+          <table className="premium-table">
             <thead>
               <tr>
                 <th>Timestamp</th>
@@ -79,7 +104,7 @@ export default function SystemLogs() {
                 <tr>
                   <td colSpan="4" className="py-20 text-center">
                     <div className="flex flex-col items-center gap-3">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
                         <span className="text-sm text-slate-500 font-medium">Fetching secure logs...</span>
                     </div>
                   </td>
@@ -99,7 +124,7 @@ export default function SystemLogs() {
                             ? "bg-emerald-100 text-emerald-700 border-emerald-200" 
                             : log.action.includes("Failure") || log.action.includes("Deleted")
                             ? "bg-rose-100 text-rose-700 border-rose-200"
-                            : "bg-indigo-100 text-indigo-700 border-indigo-200"
+                            : "bg-purple-100 text-purple-700 border-purple-200"
                        }`}>
                          {log.action}
                        </span>

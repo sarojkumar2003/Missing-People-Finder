@@ -1,8 +1,20 @@
 import { Navigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
+import { useEffect } from "react";
+import { toast } from "react-hot-toast";
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading) {
+      if (!user) {
+        toast.error("Please log in to access this section.", { id: 'auth-err' });
+      } else if (allowedRoles && !allowedRoles.includes(user.role)) {
+        toast.error(`Access Denied! Required roles: ${allowedRoles.join(', ')}`, { id: 'role-err' });
+      }
+    }
+  }, [user, loading, allowedRoles]);
 
   if (loading) {
     return (

@@ -14,9 +14,11 @@ import {
   MessageSquare,
   ArrowLeft,
   ChevronRight,
-  Fingerprint
+  Fingerprint,
+  Printer
 } from "lucide-react";
 import { getPoliceCaseById, updateCaseStatus as apiUpdateStatus } from "../../services/policeService";
+import MissingPoster from "../../components/MissingPoster";
 
 const API_URL = "http://localhost:5000";
 const getPhotoUrl = (photo) => photo ? (photo.startsWith("http") ? photo : `${API_URL}${photo}`) : null;
@@ -77,16 +79,14 @@ export default function CaseDetails() {
     </PoliceLayout>
   );
 
-  const [generateStatus, setGenerateStatus] = useState("");
-
   const handleGeneratePDF = () => {
-    setGenerateStatus("Generating encrypted forensic PDF archive... Document will be digitally signed.");
-    setTimeout(() => setGenerateStatus(""), 5000);
+    window.print();
   };
 
   return (
     <PoliceLayout>
-      <div className="p-8 max-w-7xl mx-auto">
+      <MissingPoster caseData={caseData} />
+      <div className="p-8 max-w-7xl mx-auto print:hidden">
         <button 
           onClick={() => navigate(-1)}
           className="flex items-center gap-2 text-slate-500 font-bold text-sm mb-6 hover:text-slate-900 transition-colors"
@@ -138,12 +138,7 @@ export default function CaseDetails() {
           </div>
         )}
 
-        {generateStatus && (
-          <div className="mb-8 p-4 bg-slate-900 text-white rounded-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-300">
-            <Info size={18} className="text-blue-400" />
-            <span className="text-xs font-bold uppercase tracking-wider">{generateStatus}</span>
-          </div>
-        )}
+
 
         <div className="grid lg:grid-cols-12 gap-8">
           {/* Main Case Evidence */}
@@ -155,7 +150,10 @@ export default function CaseDetails() {
                        src={getPhotoUrl(caseData.photo)}
                       alt="Subject Evidence" 
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                       onError={e => { e.target.style.display = 'none'; }}
+                      onError={(e) => { 
+                        e.target.onerror = null; 
+                        e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(caseData.displayName || caseData.fullName || 'U')}&background=e2e8f0&color=64748b&bold=true&size=512`; 
+                      }}
                      />
                     <div className="absolute top-4 left-4 p-2 bg-black/40 backdrop-blur-md rounded-lg text-white text-[10px] font-mono tracking-tighter uppercase">
                       Forensic Visual Capture
@@ -183,6 +181,10 @@ export default function CaseDetails() {
                         <div>
                           <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Weight</p>
                           <p className="font-bold text-slate-700">{caseData.weight || "N/A"}</p>
+                        </div>
+                        <div className="col-span-2">
+                          <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Complexion</p>
+                          <p className="font-bold text-slate-700">{caseData.complexion || "N/A"}</p>
                         </div>
                       </div>
                     </section>
@@ -345,11 +347,32 @@ export default function CaseDetails() {
               </div>
             </div>
 
+            {/* Reporter Intelligence */}
+            {caseData.reporterName && (
+              <div className="bg-slate-50 border border-slate-200 rounded-[2rem] p-8 shadow-inner relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-rose-500/5 rotate-45 translate-x-10 -translate-y-10" />
+                <h3 className="text-[10px] font-black text-rose-500 uppercase tracking-[0.2em] mb-4 flex items-center gap-2 relative z-10">
+                  <AlertCircle size={16} /> Anonymous Informant
+                </h3>
+                <div className="space-y-3 relative z-10">
+                  <div>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase">Reporter Submits As</p>
+                    <p className="text-sm font-black text-slate-700">{caseData.reporterName}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase">Contact Backchannel</p>
+                    <p className="text-sm font-mono font-bold text-rose-600">{caseData.reporterPhone || "NO_NUMBER_GIVEN"}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+
             <button 
               onClick={handleGeneratePDF}
-              className="w-full py-5 bg-white border-2 border-slate-900 rounded-[2rem] text-slate-900 font-black text-[10px] uppercase tracking-[0.3em] hover:bg-slate-900 hover:text-white transition-all shadow-xl shadow-slate-900/10 flex items-center justify-center gap-3"
+              className="w-full py-5 bg-white border border-slate-200 rounded-xl text-slate-900 font-bold text-sm hover:bg-slate-50 transition-all shadow-sm flex items-center justify-center gap-3"
             >
-              Generate PDF Archive <ChevronRight size={16} />
+              <Printer size={18} /> Print Official Poster
             </button>
           </div>
         </div>

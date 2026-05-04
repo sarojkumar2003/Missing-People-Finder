@@ -19,6 +19,9 @@ exports.createCase = async (req, res, next) => {
       lastSeenLocation,
       lastSeenDate,
       familyContact,
+      jurisdiction,
+      reporterName,
+      reporterPhone,
     } = req.body;
 
     // validation
@@ -26,6 +29,14 @@ exports.createCase = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: "Required fields missing",
+      });
+    }
+
+    // if anonymous, require reporter details
+    if (!req.user && (!reporterName || !reporterPhone)) {
+      return res.status(400).json({
+        success: false,
+        message: "Reporter name and phone number are required for anonymous reports.",
       });
     }
 
@@ -41,9 +52,12 @@ exports.createCase = async (req, res, next) => {
       description,
       lastSeenLocation,
       lastSeenDate,
+      jurisdiction: jurisdiction || "Central",
       photo,
       familyContact,
-      createdBy: req.user.id,
+      reporterName: req.user ? req.user.name : reporterName,
+      reporterPhone: reporterPhone,
+      createdBy: req.user ? req.user.id : undefined,
     });
 
     res.status(201).json({

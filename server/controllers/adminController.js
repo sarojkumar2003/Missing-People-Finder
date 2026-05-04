@@ -2,6 +2,7 @@
 
 const User = require("../models/User");
 const Case = require("../models/Case");
+const Citizen = require("../models/Citizen");
 const ROLES = require("../config/roles");
 const logController = require("./logController");
 const crypto = require("crypto");
@@ -53,12 +54,21 @@ exports.createPolice = async (req, res, next) => {
       });
     }
 
-    // Alphanumeric + spaces validation
-    const nameRegex = /^[a-zA-Z0-9 ]+$/;
+    // Alphanumeric + spaces validation (Requires at least one letter)
+    const nameRegex = /^(?=.*[a-zA-Z])[a-zA-Z0-9 ]+$/;
     if (!nameRegex.test(name)) {
       return res.status(400).json({
         success: false,
-        message: "Name can only contain letters, numbers, and spaces"
+        message: "Name must contain at least one letter and no special characters"
+      });
+    }
+
+    // Password complexity validation (Min 8 chars, 1 letter, 1 number)
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+    if (!passwordRegex.test(password)) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters long and contain both letters and numbers"
       });
     }
 
@@ -127,12 +137,21 @@ exports.createUser = async (req, res, next) => {
       });
     }
 
-    // Alphanumeric + spaces validation
-    const nameRegex = /^[a-zA-Z0-9 ]+$/;
+    // Alphanumeric + spaces validation (Requires at least one letter)
+    const nameRegex = /^(?=.*[a-zA-Z])[a-zA-Z0-9 ]+$/;
     if (!nameRegex.test(name)) {
       return res.status(400).json({
         success: false,
-        message: "Name can only contain letters, numbers, and spaces"
+        message: "Name must contain at least one letter and no special characters"
+      });
+    }
+
+    // Password complexity validation (Min 8 chars, 1 letter, 1 number)
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+    if (!passwordRegex.test(password)) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters long and contain both letters and numbers"
       });
     }
 
@@ -213,7 +232,22 @@ exports.updateUser = async (req, res, next) => {
             user.email = email;
         }
 
-        if (name) user.name = name;
+        if (name) {
+            if (name.length < 5) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Name must be at least 5 characters long",
+                });
+            }
+            const nameRegex = /^(?=.*[a-zA-Z])[a-zA-Z0-9 ]+$/;
+            if (!nameRegex.test(name)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Name must contain at least one letter and no special characters",
+                });
+            }
+            user.name = name;
+        }
         if (phone) user.phone = phone;
         if (organization !== undefined) user.organization = organization;
         if (address !== undefined) user.address = address;
@@ -385,4 +419,181 @@ exports.deleteCase = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
-};  
+};
+
+// ======================================
+// @desc    Create dummy citizen record
+// @route   POST /api/admin/citizen-records
+// @access  Admin
+// ======================================
+exports.createCitizenRecord = async (req, res, next) => {
+  try {
+    const { fullName, contactNumber, address, dateOfBirth, bloodGroup, gender, aadhaarNumber } = req.body;
+    
+    // We expect either fingerprintImage or photoImage
+    const fingerprintImage = req.files && req.files['fingerprintImage'] ? req.files['fingerprintImage'][0].path : null;
+    const photoImage = req.files && req.files['photoImage'] ? req.files['photoImage'][0].path : null;
+
+    if (!fullName || !contactNumber || !address) {
+      return res.status(400).json({
+        success: false,
+        message: "Full name, contact number, and address are required.",
+      });
+    }
+
+    // Name Validation
+    if (fullName.length < 5) {
+      return res.status(400).json({
+        success: false,
+        message: "Name must be at least 5 characters long"
+      });
+    }
+    const nameRegex = /^(?=.*[a-zA-Z])[a-zA-Z0-9 ]+$/;
+    if (!nameRegex.test(fullName)) {
+      return res.status(400).json({
+        success: false,
+        message: "Name must contain at least one letter and no special characters"
+      });
+    }
+
+    if (!fingerprintImage && !photoImage) {
+      return res.status(400).json({
+        success: false,
+        message: "You must provide either a fingerprint image or a photo.",
+      });
+    }
+
+    const citizen = await Citizen.create({
+      fullName,
+      contactNumber,
+      address,
+      dateOfBirth,
+      bloodGroup,
+      gender,
+      aadhaarNumber,
+      fingerprintImage,
+      photoImage
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Dummy citizen record created successfully",
+      data: citizen
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ======================================
+// @desc    Get all citizen records
+// @route   GET /api/admin/citizens
+// @access  Admin
+// ======================================
+exports.getAllCitizens = async (req, res, next) => {
+  try {
+    const citizens = await Citizen.find().sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: citizens.length,
+      data: citizens,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ======================================
+// @desc    Update citizen record
+// @route   PUT /api/admin/citizens/:id
+// @access  Admin
+// ======================================
+exports.updateCitizenRecord = async (req, res, next) => {
+  try {
+    const { fullName, contactNumber, address, dateOfBirth, bloodGroup, gender, aadhaarNumber } = req.body;
+    
+    let citizen = await Citizen.findById(req.params.id);
+
+    if (!citizen) {
+      return res.status(404).json({
+        success: false,
+        message: "Citizen record not found",
+      });
+    }
+
+    // Update fields
+    if (fullName) {
+      if (fullName.length < 5) {
+        return res.status(400).json({
+          success: false,
+          message: "Name must be at least 5 characters long",
+        });
+      }
+      const nameRegex = /^(?=.*[a-zA-Z])[a-zA-Z0-9 ]+$/;
+      if (!nameRegex.test(fullName)) {
+        return res.status(400).json({
+          success: false,
+          message: "Name must contain at least one letter and no special characters",
+        });
+      }
+      citizen.fullName = fullName;
+    }
+    if (contactNumber) citizen.contactNumber = contactNumber;
+    if (address) citizen.address = address;
+    if (dateOfBirth) citizen.dateOfBirth = dateOfBirth;
+    if (bloodGroup) citizen.bloodGroup = bloodGroup;
+    if (gender) citizen.gender = gender;
+    if (aadhaarNumber) citizen.aadhaarNumber = aadhaarNumber;
+
+    await citizen.save();
+
+    await logController.createLog("Citizen Updated", `Updated record for ${citizen.fullName}`, req.user.id);
+
+    res.status(200).json({
+      success: true,
+      message: "Citizen record updated successfully",
+      data: citizen
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ======================================
+// @desc    Delete citizen record
+// @route   DELETE /api/admin/citizens/:id
+// @access  Admin
+// ======================================
+exports.deleteCitizenRecord = async (req, res, next) => {
+  try {
+    if (!req.user.isSuperAdmin) {
+       return res.status(403).json({
+         success: false,
+         message: "Only the Super Admin can delete forensic identity records."
+       });
+    }
+
+    const citizen = await Citizen.findById(req.params.id);
+
+    if (!citizen) {
+      return res.status(404).json({
+        success: false,
+        message: "Citizen record not found",
+      });
+    }
+
+    await citizen.deleteOne();
+    
+    await logController.createLog("Citizen Deleted", `Deleted identity record for ${citizen.fullName}`, req.user.id);
+
+    res.status(200).json({
+      success: true,
+      message: "Citizen record deleted successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};

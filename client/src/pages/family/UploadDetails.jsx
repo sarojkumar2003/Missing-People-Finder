@@ -1,8 +1,12 @@
-import { useState } from "react";
-import { UploadCloud, CheckCircle, ShieldAlert, FileText, User, Calendar, MapPin, Loader2, ArrowRight } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { UploadCloud, CheckCircle, ShieldAlert, FileText, User, Calendar, MapPin, Loader2, ArrowRight, Shield, Navigation } from "lucide-react";
 import { createCase } from "../../services/userService";
+import useAuth from "../../hooks/useAuth";
 
 export default function UploadDetails() {
+  const { user } = useAuth();
+  
   const [formData, setFormData] = useState({
     fullName: "",
     age: "",
@@ -10,12 +14,62 @@ export default function UploadDetails() {
     lastSeenLocation: "",
     lastSeenDate: "",
     description: "",
+    jurisdiction: "",
+    reporterName: "",
+    reporterPhone: "",
   });
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [locationLoading, setLocationLoading] = useState(false);
   const [error, setError] = useState(null);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [caseId, setCaseId] = useState(null);
+
+  // Auto-fetch location on mount
+  useEffect(() => {
+    handleGetLocation();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleGetLocation = () => {
+    if (!navigator.geolocation) {
+      setError("Geolocation is not supported by your browser");
+      return;
+    }
+
+    setLocationLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        try {
+          // Use free Nominatim API for reverse geocoding with high zoom for specificity
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`
+          );
+          const data = await response.json();
+          const addr = data.address;
+          
+          // Pick specific components for a "Proper" location pick
+          const specificLocation = [
+            addr.house_number,
+            addr.road,
+            addr.neighbourhood || addr.suburb || addr.city_district,
+            addr.city || addr.town || addr.village
+          ].filter(Boolean).join(", ");
+
+          setFormData(prev => ({ ...prev, jurisdiction: specificLocation || "Unknown Area" }));
+        } catch (err) {
+          setFormData(prev => ({ ...prev, jurisdiction: `${latitude.toFixed(4)}, ${longitude.toFixed(4)}` }));
+        } finally {
+          setLocationLoading(false);
+        }
+      },
+      (err) => {
+        setError("Unable to retrieve your location");
+        setLocationLoading(false);
+      }
+    );
+  };
 
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -46,8 +100,9 @@ export default function UploadDetails() {
       
       if (image) submitData.append("photo", image);
 
-      await createCase(submitData);
+      const response = await createCase(submitData);
       
+      setCaseId(response.data._id);
       // Show animation
       setIsSuccess(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -59,10 +114,21 @@ export default function UploadDetails() {
   };
 
   const resetForm = () => {
-    setFormData({ fullName: "", age: "", gender: "male", lastSeenLocation: "", lastSeenDate: "", description: "" });
+    setFormData({ 
+      fullName: "", 
+      age: "", 
+      gender: "male", 
+      lastSeenLocation: "", 
+      lastSeenDate: "", 
+      description: "",
+      jurisdiction: "",
+      reporterName: "",
+      reporterPhone: "" 
+    });
     setImage(null);
     setPreview(null);
     setIsSuccess(false);
+    setCaseId(null);
   };
 
   if (isSuccess) {
@@ -74,9 +140,16 @@ export default function UploadDetails() {
            </div>
            
            <h2 className="text-3xl font-black text-slate-900 mb-4 tracking-tight">Report Secured</h2>
-           <p className="text-slate-500 font-medium leading-relaxed mb-8">
+           <p className="text-slate-500 font-medium leading-relaxed mb-6">
              The details have been securely logged and instantly distributed to active registry nodes and jurisdictional law enforcement terminals.
            </p>
+           
+           {caseId && (
+             <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-8">
+               <span className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Assigned Case ID</span>
+               <span className="text-xl font-mono font-bold text-purple-700">{caseId}</span>
+             </div>
+           )}
            
            <div className="p-4 bg-blue-50/50 rounded-2xl border border-blue-100/50 mb-8 flex items-start gap-4 text-left">
               <ShieldAlert size={20} className="text-blue-500 shrink-0 mt-0.5" />
@@ -94,6 +167,8 @@ export default function UploadDetails() {
     );
   }
 
+  /* Removing forced redirect to support anonymous reporting */
+
   return (
     <div className="min-h-screen bg-slate-50 pt-28 pb-16 px-6 relative overflow-hidden">
       {/* Background Graphic */}
@@ -101,6 +176,13 @@ export default function UploadDetails() {
 
       <div className="max-w-4xl mx-auto relative z-10">
         <div className="mb-10 text-center max-w-2xl mx-auto">
+          {user && (
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-slate-200 rounded-full text-xs font-semibold tracking-wide text-slate-600 mb-4 shadow-sm">
+              <User size={14} className="text-blue-500" />
+              Welcome, {user.name} &bull; <span className="text-slate-400 font-medium">Report linked to account</span>
+            </div>
+          )}
+          <br className="mb-2" />
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100/50 text-blue-700 font-bold text-xs uppercase tracking-widest mb-4 border border-blue-200/50">
             <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
             Active Registry Entry
@@ -149,6 +231,8 @@ export default function UploadDetails() {
                  <input
                    type="number"
                    name="age"
+                   min="1"
+                   max="120"
                    value={formData.age}
                    onChange={handleInputChange}
                    placeholder="Current age"
@@ -206,6 +290,28 @@ export default function UploadDetails() {
                    required
                  />
                </div>
+               <div className="space-y-2">
+                 <label className="text-xs font-black text-slate-400 uppercase tracking-widest">Jurisdiction / Reporting Area</label>
+                 <div className="relative group">
+                   <input
+                     type="text"
+                     name="jurisdiction"
+                     value={formData.jurisdiction}
+                     onChange={handleInputChange}
+                     placeholder="e.g. Central, Noida, Sector 62"
+                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-4 pr-12 text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 hover:bg-slate-100 transition-colors"
+                   />
+                   <button
+                     type="button"
+                     onClick={handleGetLocation}
+                     disabled={locationLoading}
+                     className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all active:scale-90"
+                     title="Use Current Location"
+                   >
+                     {locationLoading ? <Loader2 size={18} className="animate-spin text-emerald-500" /> : <Navigation size={18} />}
+                   </button>
+                 </div>
+               </div>
                <div className="space-y-2 md:col-span-2">
                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest">Physical Description & Details</label>
                  <textarea
@@ -219,6 +325,49 @@ export default function UploadDetails() {
                </div>
              </div>
           </section>
+
+          {/* Section 2.5: Reporter Information (Only for guests) */}
+          {!user && (
+            <section className="space-y-6 animate-in fade-in slide-in-from-left-4 duration-500">
+               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                  <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-amber-600">
+                     <Shield size={20} />
+                  </div>
+                  <h2 className="text-xl font-black text-slate-900 tracking-tight">Reporter Information</h2>
+               </div>
+               
+               <div className="grid md:grid-cols-2 gap-6">
+                 <div className="space-y-2">
+                   <label className="text-xs font-black text-slate-400 uppercase tracking-widest">Your Full Name <span className="text-red-500">*</span></label>
+                   <input
+                     type="text"
+                     name="reporterName"
+                     value={formData.reporterName}
+                     onChange={handleInputChange}
+                     placeholder="How should we address you?"
+                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-4 text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 hover:bg-slate-100 transition-colors"
+                     required={!user}
+                   />
+                 </div>
+                 <div className="space-y-2">
+                   <label className="text-xs font-black text-slate-400 uppercase tracking-widest">Contact Phone Number <span className="text-red-500">*</span></label>
+                   <input
+                     type="tel"
+                     name="reporterPhone"
+                     value={formData.reporterPhone}
+                     onChange={handleInputChange}
+                     placeholder="For verification by authorities"
+                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-4 text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 hover:bg-slate-100 transition-colors"
+                     required={!user}
+                   />
+                 </div>
+                 <div className="md:col-span-2 p-4 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-3">
+                    <ShieldAlert size={18} className="text-amber-600 shrink-0 mt-0.5" />
+                    <p className="text-xs text-amber-800 font-medium">Since you are reporting as a guest, these details are required so law enforcement can verify the report authenticity.</p>
+                 </div>
+               </div>
+            </section>
+          )}
 
           {/* Section 3: Evidence Upload */}
           <section className="space-y-6">

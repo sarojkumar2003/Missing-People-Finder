@@ -1,6 +1,7 @@
 // models/Case.js
 
 const mongoose = require("mongoose");
+const { geocodeAddress } = require("../utils/geocoder");
 
 const caseSchema = new mongoose.Schema(
   {
@@ -80,11 +81,15 @@ const caseSchema = new mongoose.Schema(
       },
     ],
 
+    // Anonymous reporter info (if created by guest)
+    reporterName: { type: String },
+    reporterPhone: { type: String },
+
     // Case creator (User / Family / Police)
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: false, // Made optional for anonymous reporting
     },
 
     // Assigned police officer (optional)
@@ -113,6 +118,15 @@ const caseSchema = new mongoose.Schema(
       default: null,
     },
 
+    // Location details for Map
+    locationData: {
+      lat: { type: Number, default: 0 },
+      lng: { type: Number, default: 0 },
+      city: { type: String, default: "" },
+      country: { type: String, default: "" },
+      isMock: { type: Boolean, default: true } // Flag to identify simulated location data
+    },
+
     // Family contact details
     familyContact: {
       name: String,
@@ -137,6 +151,24 @@ caseSchema.virtual("displayName").get(function () {
   const ageStr = this.age ? `${this.age} yrs` : "Unknown Age";
   
   return `Unknown ${genderStr} (${ageStr})`;
+});
+
+// Pre-save hook to geocode location if it has changed
+caseSchema.pre("save", async function (next) {
+  if (this.isModified("lastSeenLocation") && this.lastSeenLocation) {
+    try {
+      const location = await geocodeAddress(this.lastSeenLocation);
+      if (location) {
+        this.locationData = {
+          ...location,
+          isMock: false,
+        };
+      }
+    } catch (error) {
+      console.error("Hook Geocoding Error:", error);
+    }
+  }
+  next();
 });
 
 module.exports = mongoose.model("Case", caseSchema);

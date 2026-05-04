@@ -59,6 +59,7 @@ export default function ReportPerson() {
       setPhoto(file);
       setPhotoPreview(URL.createObjectURL(file));
     }
+    e.target.value = null;
   };
 
   const handleSubmit = async (e) => {

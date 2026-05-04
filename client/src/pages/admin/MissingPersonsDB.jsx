@@ -13,7 +13,8 @@ import {
   User,
   Database,
   RefreshCcw,
-  Clock
+  Clock,
+  Download
 } from "lucide-react";
 import "../../styles/AdminDashboard.css";
 import useAuth from "../../hooks/useAuth";
@@ -76,6 +77,28 @@ export default function MissingPersonsDB() {
     return matchesSearch && matchesCategory;
   });
 
+  const handleExportCSV = () => {
+    const headers = ["ID", "Name", "Age", "Gender", "Case Type", "Status", "Last Seen Location", "Reported On"];
+    const rows = filteredCases.map(c => [
+      c._id,
+      `"${c.fullName || ''}"`,
+      c.age || '',
+      c.gender || '',
+      c.caseType || '',
+      c.verificationStatus || '',
+      `"${c.lastSeenLocation || ''}"`,
+      new Date(c.createdAt).toLocaleDateString("en-IN")
+    ]);
+    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `registry_export_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <AdminLayout title="Missing Persons Database">
       <div className="bg-white shadow-sm border border-slate-200 rounded-2xl p-6 sm:p-8">
@@ -94,6 +117,12 @@ export default function MissingPersonsDB() {
              <div className="bg-indigo-50 text-indigo-700 px-4 py-2 rounded-xl text-sm font-bold border border-indigo-100">
                 {cases.length} Total Records
              </div>
+             <button 
+               onClick={handleExportCSV} 
+               className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-bold transition shadow-sm"
+             >
+               <Download size={16} /> Export CSV
+             </button>
           </div>
         </div>
 

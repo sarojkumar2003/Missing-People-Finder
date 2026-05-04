@@ -23,22 +23,35 @@ const server = http.createServer(app);
 // ======================================
 // SERVER CONFIG
 // ======================================
-const PORT = process.env.PORT || 5000;
-
 // simple active user counter (basic demo)
 let activeUsers = 0;
 
+const startServer = (ports) => {
+  if (ports.length === 0) {
+    console.error("❌ No available ports found. Exiting.");
+    process.exit(1);
+  }
 
-// ======================================
-// SERVER START
-// ======================================
-server.listen(PORT, () => {
-  console.log("=================================");
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`🌐 Environment: ${process.env.NODE_ENV}`);
-  console.log(`⏱️  Server started at: ${new Date().toLocaleString()}`);
-  console.log("=================================");
-});
+  const portToTry = ports[0];
+  
+  server.listen(portToTry, () => {
+    console.log("=================================");
+    console.log(`🚀 Server running on port ${portToTry}`);
+    console.log(`🌐 Environment: ${process.env.NODE_ENV}`);
+    console.log(`⏱️  Server started at: ${new Date().toLocaleString()}`);
+    console.log("=================================");
+  }).on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.log(`⚠️ Port ${portToTry} is in use, trying next port...`);
+      startServer(ports.slice(1));
+    } else {
+      console.error(err);
+    }
+  });
+};
+
+const initialPort = process.env.PORT ? parseInt(process.env.PORT) : 5000;
+startServer([initialPort, 3000, 8000]);
 
 
 // ======================================

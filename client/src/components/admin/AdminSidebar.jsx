@@ -33,6 +33,8 @@ export default function AdminSidebar() {
       label: "System",
       items: [
         { name: "Persons Database", path: "/admin/missing-persons", icon: <Database size={20} /> },
+        { name: "Citizen DB (Mock)", path: "/admin/citizen-registry", icon: <Users size={20} /> },
+        { name: "Citizen Directory", path: "/admin/citizen-directory", icon: <Users size={20} /> },
         { name: "Activity Logs", path: "/admin/logs", icon: <History size={20} /> },
         { name: "Settings", path: "/admin/settings", icon: <Settings size={20} /> },
       ]
@@ -47,7 +49,7 @@ export default function AdminSidebar() {
   return (
     <aside className="admin-sidebar">
       <div className="admin-sidebar-logo">
-        <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white">
+        <div className="w-8 h-8 flex items-center justify-center text-white bg-purple-600 rounded-lg shadow-sm shadow-purple-500/20">
           <Fingerprint size={20} />
         </div>
         <span>Family Connect</span>

@@ -10,7 +10,8 @@ import {
   AlertCircle,
   Shield,
   ExternalLink,
-  MapPin
+  MapPin,
+  RefreshCw
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getPoliceCases } from "../../services/policeService";
@@ -21,8 +22,9 @@ const getPhotoUrl = (photo) => photo ? (photo.startsWith("http") ? photo : `${AP
 export default function CaseManagement() {
   const [cases, setCases] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("assigned"); // assigned, active, resolved
+  const [activeTab, setActiveTab] = useState("active"); // default to active so new cases show immediately
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedImage, setSelectedImage] = useState(null); // Fullscreen viewer
 
   useEffect(() => {
     fetchCases();
@@ -62,16 +64,18 @@ export default function CaseManagement() {
 
   return (
     <PoliceLayout>
-      <div className="p-8">
+      <div className="p-6">
         <header className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg">
                 <ClipboardList size={22} />
               </div>
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight">Case Management Hub</h1>
+              <h1 className="text-xl font-bold text-slate-900 tracking-tight">Case Management Hub</h1>
             </div>
-            <p className="text-slate-500 font-medium">Tactical Tracking & Operational Lifecycle Management</p>
+            <p className="text-slate-500 font-medium">
+              Tactical Tracking &bull; {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+            </p>
           </div>
 
           <div className="flex items-center gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
@@ -106,20 +110,26 @@ export default function CaseManagement() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <button className="px-6 py-4 bg-white border border-slate-200 rounded-2xl text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2 font-bold">
+              <button 
+                onClick={fetchCases}
+                className="px-6 py-4 bg-white border border-slate-200 rounded-2xl text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2 font-bold"
+              >
+                <RefreshCw size={18} className={loading ? "animate-spin text-blue-600" : ""} /> Sync
+              </button>
+              <button className="px-6 py-4 bg-white border border-slate-200 rounded-2xl text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2 font-bold hidden sm:flex">
                 <Filter size={18} /> Filters
               </button>
             </div>
 
-            <div className="bg-white rounded-[2rem] border border-slate-200 overflow-hidden shadow-sm">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-50/50 border-b border-slate-100">
-                    <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Subject / ID</th>
-                    <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Status</th>
-                    <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Last Update</th>
-                    <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Jurisdiction</th>
-                    <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Action</th>
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm max-h-[650px] overflow-y-auto hide-scrollbar">
+              <table className="w-full text-left border-collapse relative">
+                <thead className="sticky top-0 bg-white z-10 shadow-sm">
+                  <tr className="bg-slate-50 border-b border-slate-100">
+                    <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Subject / ID</th>
+                    <th className="px-4 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Status</th>
+                    <th className="px-4 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Last Update</th>
+                    <th className="px-4 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Jurisdiction</th>
+                    <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -140,40 +150,48 @@ export default function CaseManagement() {
                     </tr>
                   ) : filteredCases.map((c) => (
                     <tr key={c._id} className="group hover:bg-slate-50/50 transition-colors border-b border-slate-50 last:border-0 font-medium">
-                      <td className="px-8 py-6">
+                      <td className="px-6 py-4">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-xl bg-slate-100 overflow-hidden shadow-sm flex items-center justify-center">
+                          <div 
+                            className="w-12 h-12 rounded-xl bg-slate-100 overflow-hidden shadow-sm flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-blue-400 transition-all group-hover:scale-110"
+                            onClick={() => c.photo && setSelectedImage(getPhotoUrl(c.photo))}
+                          >
                             {c.photo
-                              ? <img src={getPhotoUrl(c.photo)} alt="" className="w-full h-full object-cover" onError={e=>{e.target.style.display='none';}} />
-                              : <span className="text-slate-300 text-xs font-bold">?</span>
+                              ? <img 
+                                  src={getPhotoUrl(c.photo)} 
+                                  alt={c.fullName} 
+                                  className="w-full h-full object-cover" 
+                                  onError={(e)=>{ e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(c.fullName || 'U')}&background=e2e8f0&color=64748b&bold=true`; }} 
+                                />
+                              : <span className="text-slate-400 text-sm font-black uppercase">{c.fullName?.[0] || "?"}</span>
                             }
                           </div>
                           <div>
-                            <p className="font-black text-slate-900 truncate max-w-[200px]">
+                            <p className="font-bold text-slate-900 truncate max-w-[200px]">
                               {c.displayName || c.fullName || `Unknown ${c.gender || ''} (${c.age || '??'} yrs)`}
                             </p>
                             <p className="text-[10px] font-mono text-slate-400 uppercase">{c._id.substring(0, 12)}...</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-6">
-                        <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border ${getStatusColor(c.verificationStatus)}`}>
+                      <td className="px-4 py-4">
+                        <span className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border ${getStatusColor(c.verificationStatus)}`}>
                           {c.verificationStatus}
                         </span>
                       </td>
-                      <td className="px-6 py-6">
+                      <td className="px-4 py-4">
                         <div className="flex items-center gap-2 text-slate-500 text-xs">
                           <Clock size={14} />
                           {new Date(c.updatedAt).toLocaleDateString()}
                         </div>
                       </td>
-                      <td className="px-6 py-6">
+                      <td className="px-4 py-4">
                         <p className="text-sm text-slate-600 flex items-center gap-1.5">
                           <MapPin size={14} className="text-slate-300" />
                           {c.jurisdiction || "Global"}
                         </p>
                       </td>
-                      <td className="px-8 py-6">
+                      <td className="px-6 py-4">
                         <Link 
                           to={`/police/case-details/${c._id}`}
                           className="flex items-center gap-2 px-4 py-2 bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-900 hover:text-white transition-all text-xs font-bold"
@@ -190,18 +208,18 @@ export default function CaseManagement() {
 
           {/* Tactical Sidebar */}
           <div className="col-span-12 lg:col-span-3 space-y-8">
-            <div className="bg-slate-900 rounded-[2rem] p-8 text-white shadow-2xl shadow-slate-900/40 relative overflow-hidden">
+            <div className="bg-slate-900 rounded-2xl p-6 text-white shadow-2xl shadow-slate-900/40 relative overflow-hidden">
               {/* Graphic Element */}
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-blue-600/20 rounded-full blur-3xl" />
               
-              <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-6 flex items-center gap-2 relative z-10">
+              <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.3em] mb-6 flex items-center gap-2 relative z-10">
                 <Shield size={14} /> Unit Summary
               </h3>
               
               <div className="space-y-6 relative z-10">
                 <div className="flex items-center justify-between p-4 bg-slate-800/40 rounded-2xl border border-slate-700/50">
                   <span className="text-xs font-bold text-slate-400">Tactical Load</span>
-                  <span className="text-xl font-black text-white">{filteredCases.length}</span>
+                  <span className="text-xl font-bold text-white">{filteredCases.length}</span>
                 </div>
                 
                 <div className="space-y-3">
@@ -217,8 +235,8 @@ export default function CaseManagement() {
               </div>
             </div>
 
-            <div className="bg-white rounded-[2rem] p-8 border border-slate-200 shadow-sm">
-              <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
                 <AlertCircle size={14} /> Tactical Guidelines
               </h3>
                <ul className="space-y-4">
@@ -245,7 +263,7 @@ export default function CaseManagement() {
                     <CheckCircle2 size={24} />
                  </div>
                  <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-blue-200">Initiate New</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-blue-200">Initiate New</p>
                     <p className="font-bold">Missing Report</p>
                  </div>
               </div>
@@ -254,6 +272,28 @@ export default function CaseManagement() {
           </div>
         </div>
       </div>
+
+      {/* Fullscreen Image Modal */}
+      {selectedImage && (
+        <div 
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/90 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={() => setSelectedImage(null)}
+        >
+          <div className="relative max-w-5xl max-h-[90vh] w-full mx-4 outline-none" onClick={e => e.stopPropagation()}>
+            <button 
+              className="absolute -top-12 right-0 sm:-right-12 text-white/50 hover:text-white transition-colors"
+              onClick={() => setSelectedImage(null)}
+            >
+              <AlertCircle size={32} className="rotate-45" /> {/* Close X proxy */}
+            </button>
+            <img 
+              src={selectedImage} 
+              alt="Subject High-Res" 
+              className="w-full h-full object-contain rounded-2xl shadow-2xl ring-1 ring-white/10" 
+            />
+          </div>
+        </div>
+      )}
     </PoliceLayout>
   );
 }

@@ -116,3 +116,58 @@ export const getSystemLogs = async () => {
         throw error.response?.data || error;
     }
 };
+
+// ===============================
+// CREATE CITIZEN RECORD (Admin Only)
+// ===============================
+export const createCitizenRecord = async (formData) => {
+  try {
+    const res = await api.post("/admin/citizen-records", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    return res.data;
+  } catch (error) {
+    throw error.response?.data || error;
+  }
+};
+
+// ===============================
+// GET ALL CITIZEN RECORDS (Admin Only)
+// ===============================
+export const getAllCitizens = async () => {
+    try {
+        const res = await api.get("/admin/citizens");
+        return res.data;
+    } catch (error) {
+        console.error("Fetch all citizens failed:", error.response?.data || error.message);
+        throw error.response?.data || error;
+    }
+};
+
+// ===============================
+// UPDATE CITIZEN RECORD (Admin Only)
+// ===============================
+export const updateCitizenRecord = async (citizenId, citizenData) => {
+    try {
+        const res = await api.put(`/admin/citizens/${citizenId}`, citizenData);
+        return res.data;
+    } catch (error) {
+        console.error("Update citizen record failed:", error.response?.data || error.message);
+        throw error.response?.data || error;
+    }
+};
+
+// ===============================
+// DELETE CITIZEN RECORD (Admin Only)
+// ===============================
+export const deleteCitizenRecord = async (citizenId) => {
+    try {
+        const res = await api.delete(`/admin/citizens/${citizenId}`);
+        return res.data;
+    } catch (error) {
+        console.error("Delete citizen record failed:", error.response?.data || error.message);
+        throw error.response?.data || error;
+    }
+};

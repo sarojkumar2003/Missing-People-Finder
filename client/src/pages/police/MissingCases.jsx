@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import PoliceLayout from "../../components/police/PoliceLayout";
 import { getPoliceCases } from "../../services/policeService";
-import { Search, Eye, Filter } from "lucide-react";
+import { Search, Eye, Filter, ChevronRight } from "lucide-react";
 import "../../styles/PoliceDashboard.css";
 
 export default function MissingCases() {
@@ -77,7 +78,7 @@ export default function MissingCases() {
                       <td className="font-mono text-[10px] font-bold text-slate-400">
                         {c._id.substring(0, 12).toUpperCase()}
                       </td>
-                      <td className="font-bold text-slate-900">{c.fullName}</td>
+                      <td className="font-bold text-slate-900">{c.displayName || c.fullName || `Unknown (${c.gender || 'Person'})`}</td>
                       <td>{c.age}</td>
                       <td className="text-slate-500">{c.lastSeenLocation || "N/A"}</td>
                       <td>
@@ -89,9 +90,12 @@ export default function MissingCases() {
                         </span>
                       </td>
                       <td>
-                        <button className="police-btn police-btn-primary !p-2">
-                           <Eye size={16} />
-                        </button>
+                        <Link 
+                          to={`/police/case-details/${c._id}`} 
+                          className="flex items-center gap-2 px-4 py-2 bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-900 hover:text-white transition-all text-xs font-bold w-max"
+                        >
+                          MANAGE <ChevronRight size={14} />
+                        </Link>
                       </td>
                     </tr>
                   ))

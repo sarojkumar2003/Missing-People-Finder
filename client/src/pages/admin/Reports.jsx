@@ -15,7 +15,7 @@ const statusStyle = (s) => {
   switch (s) {
     case "verified":  return "bg-blue-100 text-blue-700 border-blue-200";
     case "matched":   return "bg-emerald-100 text-emerald-700 border-emerald-200";
-    case "resolved":  return "bg-indigo-100 text-indigo-700 border-indigo-200";
+    case "resolved":  return "bg-purple-100 text-purple-700 border-purple-200";
     case "rejected":  return "bg-red-100 text-red-700 border-red-200";
     case "closed":    return "bg-slate-200 text-slate-600 border-slate-300";
     default:          return "bg-amber-100 text-amber-700 border-amber-200";
@@ -125,7 +125,7 @@ export default function Reports() {
     return (
       <AdminLayout title="Case Management">
         <div className="flex flex-col items-center justify-center p-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mb-4" />
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mb-4" />
           <p className="text-slate-500 font-medium">Loading case reports...</p>
         </div>
       </AdminLayout>
@@ -137,24 +137,24 @@ export default function Reports() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="admin-stat-card">
-          <div className="admin-icon-box bg-indigo-50 text-indigo-600"><FileText size={20} /></div>
+        <div className="workstation-card p-6 flex flex-col">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-purple-50 text-purple-600"><FileText size={20} /></div>
           <p className="text-sm font-medium text-slate-500">Total Reports</p>
           <h3 className="text-2xl font-bold text-slate-800 mt-1">{stats.total}</h3>
         </div>
-        <div className="admin-stat-card">
-          <div className="admin-icon-box bg-emerald-50 text-emerald-600"><CheckCircle size={20} /></div>
+        <div className="workstation-card p-6 flex flex-col">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-50 text-emerald-600"><CheckCircle size={20} /></div>
           <p className="text-sm font-medium text-slate-500">Verified / Matched</p>
           <h3 className="text-2xl font-bold text-slate-800 mt-1">{stats.matched}</h3>
         </div>
-        <div className="admin-stat-card">
-          <div className="admin-icon-box bg-amber-50 text-amber-600"><Clock size={20} /></div>
+        <div className="workstation-card p-6 flex flex-col">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-amber-50 text-amber-600"><Clock size={20} /></div>
           <p className="text-sm font-medium text-slate-500">Pending Verification</p>
           <h3 className="text-2xl font-bold text-slate-800 mt-1">{stats.pending}</h3>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="workstation-card overflow-hidden">
         {error && (
           <div className="m-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-600 font-medium">
             Error loading data: {error}
@@ -172,14 +172,14 @@ export default function Reports() {
               placeholder="Search by name or Case ID..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 transition"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-300 transition"
             />
           </div>
           <div className="flex items-center gap-3 w-full lg:w-auto">
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
-              className="bg-white border border-slate-200 text-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-300"
+              className="bg-white border border-slate-200 text-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-purple-300"
             >
               <option value="All">All Statuses</option>
               {STATUS_OPTIONS.map(s => (
@@ -198,7 +198,7 @@ export default function Reports() {
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <table className="admin-table w-full">
+          <table className="premium-table w-full">
             <thead>
               <tr>
                 <th>Subject Name</th>
@@ -236,7 +236,7 @@ export default function Reports() {
                       }
                     }}
                   >
-                    <div className="flex items-center gap-1.5 hover:text-indigo-600 transition-colors">
+                    <div className="flex items-center gap-1.5 hover:text-purple-600 transition-colors">
                       {item._id.substring(0, 12)}...
                       <Copy size={12} className="opacity-0 group-hover/copy:opacity-100 transition-opacity" />
                     </div>
@@ -251,7 +251,7 @@ export default function Reports() {
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={(e) => { e.stopPropagation(); openEdit(item); }}
-                        className="p-2 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition"
+                        className="p-2 text-slate-400 hover:bg-purple-50 hover:text-purple-600 rounded-lg transition"
                         title="Update Status"
                       >
                         <Edit size={16} />
@@ -311,7 +311,7 @@ export default function Reports() {
                 <select
                   value={newStatus}
                   onChange={e => setNewStatus(e.target.value)}
-                  className="w-full appearance-none border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-300 cursor-pointer"
+                  className="w-full appearance-none border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-purple-300 cursor-pointer"
                 >
                   {STATUS_OPTIONS.map(s => (
                     <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
@@ -339,7 +339,7 @@ export default function Reports() {
               <button
                 onClick={handleSaveStatus}
                 disabled={saving || newStatus === editingCase.verificationStatus}
-                className="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+                className="flex-1 py-2.5 rounded-xl bg-purple-600 text-white text-sm font-bold hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : null}
                 {saving ? "Saving..." : "Save Status"}

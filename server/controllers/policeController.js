@@ -3,6 +3,7 @@
 const mongoose = require("mongoose");
 const Case = require("../models/Case");
 const Verification = require("../models/Verification");
+const Citizen = require("../models/Citizen");
 
 
 // ======================================
@@ -359,6 +360,115 @@ exports.updateCaseStatus = async (req, res, next) => {
       data: caseData
     });
 
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ======================================
+// @desc    Verify/Search Biometric Data (Dummy)
+// @route   POST /api/police/fingerprint-verify
+// @access  Police
+// ======================================
+exports.verifyFingerprint = async (req, res, next) => {
+  try {
+    // Expecting an image upload `biometric`
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Biometric image (fingerprint or photo) is required."
+      });
+    }
+
+    // Since this is a dummy demonstration, we fetch all citizens
+    // and assign random confidence scores to simulate a search.
+    const citizens = await Citizen.find();
+    
+    if (!citizens || citizens.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No source identity records found. Please ensure the central registry is populated."
+      });
+    }
+
+    // Map citizens to match results with random confidence
+    // We filter for results > 15% and then sort.
+    let matches = await Promise.all(citizens.map(async (citizen) => {
+       const confidence = Math.floor(Math.random() * 85) + 15; // 15-99%
+       
+       // Check if this citizen is currently in the Missing Cases database
+       const missingCase = await Case.findOne({ 
+         fullName: citizen.fullName, 
+         caseType: "missing",
+         verificationStatus: { $nin: ["resolved", "closed", "matched"] } 
+       });
+
+       return {
+         id: citizen._id,
+         fullName: citizen.fullName,
+         contactNumber: citizen.contactNumber,
+         address: citizen.address,
+         dateOfBirth: citizen.dateOfBirth,
+         bloodGroup: citizen.bloodGroup,
+         gender: citizen.gender,
+         aadhaarNumber: citizen.aadhaarNumber,
+         imageUrl: citizen.photoImage || citizen.fingerprintImage,
+         matchConfidence: confidence,
+         isMissing: !!missingCase,
+         caseId: missingCase ? missingCase._id : null
+       };
+    }));
+
+    // Sort by confidence descending and take top 10
+    matches.sort((a, b) => b.matchConfidence - a.matchConfidence);
+    const topMatches = matches.slice(0, 10);
+
+    // Identify the absolute best match
+    if (topMatches.length > 0) {
+      topMatches[0].isBestMatch = true;
+    }
+
+    // Simulate forensic analysis delay
+    setTimeout(() => {
+      res.status(200).json({
+        success: true,
+        count: topMatches.length,
+        message: `Sweep Complete: ${topMatches.length} potential matches identified.`,
+        data: topMatches
+      });
+    }, 2000);
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ======================================
+// @desc    Update Police Location
+// @route   POST /api/police/update-location
+// @access  Police/Admin
+// ======================================
+exports.updateLocation = async (req, res, next) => {
+  try {
+    const { lat, lng, name } = req.body;
+
+    if (!lat || !lng) {
+      return res.status(400).json({ success: false, message: "Coordinates missing" });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ success: false, message: "User not found" });
+
+    user.lastLocation = {
+      lat,
+      lng,
+      name: name || user.lastLocation.name,
+      updatedAt: new Date()
+    };
+
+    await user.save();
+
+    res.status(200).json({ success: true, message: "Location updated" });
   } catch (error) {
     next(error);
   }

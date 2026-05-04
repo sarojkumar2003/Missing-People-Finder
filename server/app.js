@@ -55,6 +55,8 @@ const userRoutes = require("./routes/userRoutes");
 const policeRoutes = require("./routes/policeRoutes");
 const familyRoutes = require("./routes/familyRoutes");
 const caseRoutes = require("./routes/caseRoutes");
+const aiRoutes = require("./routes/aiRoutes");
+const trackingRoutes = require("./routes/trackingRoutes");
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
@@ -62,6 +64,8 @@ app.use("/api/user", userRoutes);
 app.use("/api/police", policeRoutes);
 app.use("/api/family", familyRoutes);
 app.use("/api/cases", caseRoutes);
+app.use("/api/ai", aiRoutes);
+app.use("/api/tracking", trackingRoutes);
 
 
 // ===============================

@@ -36,9 +36,16 @@ export default function Register() {
       return;
     }
 
-    const nameRegex = /^[a-zA-Z0-9 ]+$/;
+    const nameRegex = /^(?=.*[a-zA-Z])[a-zA-Z0-9 ]+$/;
     if (!nameRegex.test(formData.name)) {
-      setError("Name can only contain letters, numbers, and spaces");
+      setError("Name must contain at least one letter and no special characters");
+      setLoading(false);
+      return;
+    }
+
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+    if (!passwordRegex.test(formData.password)) {
+      setError("Password must be at least 8 characters long and contain both letters and numbers");
       setLoading(false);
       return;
     }
@@ -147,8 +154,8 @@ export default function Register() {
                   {formData.name && formData.name.length < 5 && (
                     <p className="text-xs text-red-400 mt-1 ml-1">Name must be at least 5 characters long</p>
                   )}
-                  {formData.name && !/^[a-zA-Z0-9 ]+$/.test(formData.name) && (
-                    <p className="text-xs text-red-400 mt-1 ml-1">Only letters, numbers and spaces allowed</p>
+                  {formData.name && formData.name.length >= 5 && !/^(?=.*[a-zA-Z])[a-zA-Z0-9 ]+$/.test(formData.name) && (
+                    <p className="text-xs text-red-400 mt-1 ml-1">Name must contain at least one letter</p>
                   )}
                 </div>
               </div>

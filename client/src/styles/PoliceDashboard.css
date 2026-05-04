@@ -5,8 +5,8 @@
   --police-header-height: 72px;
   --police-primary: #1e40af; /* Deep Blue */
   --police-primary-hover: #1e3a8a;
-  --police-accent: #fbbf24; /* Gold/Amber for status */
-  --police-bg: #f1f5f9;
+  --police-accent: #3b82f6; /* Electric Blue */
+  --police-bg: #f8fafc;
   --police-card-bg: #ffffff;
   --police-text-main: #0f172a;
   --police-text-muted: #64748b;
@@ -122,105 +122,284 @@
 .police-content {
   padding: 2.5rem;
   max-width: 1600px;
-  width: 100%;
   margin: 0 auto;
+  width: 100%;
 }
 
-/* Stat Cards */
-.police-stat-card {
-  background: var(--police-card-bg);
+/* Forensic Biometric Styles */
+.compact-biometric-card {
+  padding: 1.5rem !important;
+  border-radius: 2rem !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.compact-biometric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Circular Lens Reticle */
+.lens-container {
+  position: relative;
+  overflow: hidden;
   border-radius: 1.25rem;
-  padding: 1.5rem;
-  border: 1px solid var(--police-border);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: #0f172a;
 }
 
-.police-stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.08);
+.face-guide-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 200px;
+  height: 200px;
+  border: 4px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10;
+  transition: all 0.5s ease;
 }
 
-.police-icon-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+.face-guide-circle::after {
+  content: "CENTER FACE";
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.4);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+/* Glass Inner Circle */
+.face-guide-inner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 1px solid rgba(59, 130, 246, 0.5);
+  background: radial-gradient(circle, transparent 70%, rgba(59, 130, 246, 0.05) 100%);
+  animation: pulse-ring 3s infinite;
+}
+
+@keyframes pulse-ring {
+  0% { opacity: 0.3; transform: translate(-50%, -50%) scale(0.98); }
+  50% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.02); }
+  100% { opacity: 0.3; transform: translate(-50%, -50%) scale(0.98); }
+}
+
+.reticle-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: #3b82f6;
+  border-style: solid;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.reticle-tl { top: 15%; left: 15%; border-width: 4px 0 0 4px; border-radius: 4px 0 0 0; }
+.reticle-tr { top: 15%; right: 15%; border-width: 4px 4px 0 0; border-radius: 0 4px 0 0; }
+.reticle-bl { bottom: 15%; left: 15%; border-width: 0 0 4px 4px; border-radius: 0 0 0 4px; }
+.reticle-br { bottom: 15%; right: 15%; border-width: 0 4px 4px 0; border-radius: 0 0 4px 0; }
+
+/* Fingerprint Scan Animation */
+.fingerprint-scanning-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  background: linear-gradient(to bottom, transparent, #3b82f6, transparent);
+  box-shadow: 0 0 20px #3b82f6;
+  animation: scan-vertical 2s linear infinite;
+  z-index: 5;
+  opacity: 0.8;
+}
+
+@keyframes scan-vertical {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(220px); } /* matches new container height */
+}
+
+/* Quality Check Pulse */
+.analyzing-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  z-index: 30;
+  border-radius: 1.25rem;
 }
 
-/* Action Buttons */
+/* Action Buttons refined */
+.btn-glass-pill {
+  padding: 0.6rem 1.2rem;
+  border-radius: 9999px;
+  font-weight: 800;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.btn-glass-pill-primary {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.btn-glass-pill-primary:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+}
+
+.btn-glass-pill-secondary {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(5px);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.btn-glass-pill-secondary:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* Police Button Styles */
 .police-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
-  border-radius: 0.75rem;
-  font-weight: 700;
-  font-size: 0.85rem;
-  transition: all 0.2s ease;
-  cursor: pointer;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  border-radius: 1rem;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   border: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.police-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
 }
 
 .police-btn-primary {
   background-color: var(--police-primary);
-  color: #fff;
+  color: white;
+  box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25);
 }
 
-.police-btn-primary:hover {
+.police-btn-primary:not(:disabled):hover {
   background-color: var(--police-primary-hover);
-  box-shadow: 0 4px 12px rgba(30, 64, 175, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(30, 64, 175, 0.35);
 }
 
-/* Table Styling */
+/* Police Table Styles */
 .police-table-container {
-  background: var(--police-card-bg);
-  border-radius: 1.25rem;
+  background: white;
+  border-radius: 1.5rem;
   border: 1px solid var(--police-border);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
 .police-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
 }
 
 .police-table th {
-  background: #f8fafc;
   padding: 1rem 1.5rem;
-  text-align: left;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 800;
   color: var(--police-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-bottom: 2px solid var(--police-border);
+  border-bottom: 1px solid var(--police-border);
+  background: #f8fafc;
 }
 
 .police-table td {
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--police-border);
   font-size: 0.875rem;
-  color: var(--police-text-main);
-  font-weight: 500;
+  border-bottom: 1px solid var(--police-border);
+  vertical-align: middle;
 }
 
-.police-table tr:last-child td {
+.police-table tbody tr:last-child td {
   border-bottom: none;
 }
 
-.police-table tr:hover td {
-  background-color: #fbfcfe;
+/* Premium Stat Cards */
+.police-stat-card {
+  background: linear-gradient(145deg, #ffffff, #f8fafc);
+  border-radius: 1.5rem;
+  padding: 1.75rem;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
 }
 
-@media (max-width: 1024px) {
-  .police-sidebar {
-    transform: translateX(-100%);
-  }
-  .police-main {
-    margin-left: 0;
-  }
+.police-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 100%);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
+
+.police-stat-card:hover {
+  transform: translateY(-5px) scale(1.01);
+  box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.08);
+  border-color: rgba(148, 163, 184, 0.4);
+}
+
+.police-stat-card:hover::before {
+  opacity: 1;
+}
+
+.police-icon-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.police-icon-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.3);
+}
+

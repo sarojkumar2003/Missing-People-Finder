@@ -40,6 +40,7 @@ export default function PoliceSidebar() {
       items: [
         { name: "Registry Search", path: "/police/registry", icon: <Database size={20} /> },
         { name: "Tactical Alerts", path: "/police/alerts", icon: <ShieldHalf size={20} /> },
+        { name: "Biometric Search", path: "/police/biometric-search", icon: <Search size={20} /> },
       ]
     }
   ];
