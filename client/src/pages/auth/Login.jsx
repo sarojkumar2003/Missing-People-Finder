@@ -89,7 +89,7 @@ export default function Login() {
         } else if (res.user.role === 'police') {
           navigate("/police/dashboard");
         } else {
-          navigate("/");
+          navigate("/my-cases");
         }
         return; 
       }
@@ -139,7 +139,7 @@ export default function Login() {
       } else if (res.user.role === 'police') {
         navigate("/police/dashboard");
       } else {
-        navigate("/");
+        navigate("/my-cases");
       }
 
     } catch (err) {

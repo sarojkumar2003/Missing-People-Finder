@@ -7,7 +7,7 @@ import {
   Activity, TrendingUp, Zap, BarChart3,
   AlertTriangle, PieChart, ShieldAlert,
   Server, HardDrive, Cpu, ExternalLink,
-  ChevronRight, Loader2, MapPin, Shield, Radio
+  ChevronRight, Loader2, MapPin, Shield, Radio, Monitor
 } from "lucide-react";
 import { PieChart as RechartsPieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart as RechartsBarChart, Bar, XAxis } from "recharts";
 import "../../styles/AdminDashboard.css";
@@ -17,6 +17,7 @@ import CaseMap from "../../components/forensics/CaseMap";
 import ImageForensics from "../../components/forensics/ImageForensics";
 import TelecomIntercept from "../../components/forensics/TelecomIntercept";
 import SocialFootprint from "../../components/forensics/SocialFootprint";
+import PhoneLocator from "../../components/forensics/PhoneLocator";
 import ActivePoliceMap from "../../components/admin/ActivePoliceMap";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -383,7 +384,7 @@ export default function Dashboard() {
                      </div>
                   </div>
                   <div className="flex bg-slate-200/50 p-1 rounded-xl">
-                      {["map", "intercept", "image", "social"].map(tool => (
+                      {["map", "phone", "intercept", "image", "social"].map(tool => (
                         <button 
                           key={tool}
                           onClick={() => setActiveForensicTool(tool)}
@@ -402,6 +403,11 @@ export default function Dashboard() {
                   {activeForensicTool === "intercept" && (
                     <div className="p-6 h-[450px] overflow-y-auto">
                         <TelecomIntercept />
+                    </div>
+                  )}
+                  {activeForensicTool === "phone" && (
+                    <div className="p-6 h-[450px] overflow-y-auto">
+                        <PhoneLocator />
                     </div>
                   )}
                   {activeForensicTool === "image" && (

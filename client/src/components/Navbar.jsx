@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu, X, Shield, Users, FileText, Search, Activity, User, LogOut, Settings, MapPin } from "lucide-react";
+import { Menu, X, Shield, Users, FileText, Search, Activity, User, LogOut, Settings } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 
@@ -23,7 +23,6 @@ export default function Navbar() {
       return [
         { name: "Home", path: "/", icon: <Activity size={18} /> },
         { name: "Cases", path: "/cases", icon: <FileText size={18} /> },
-        { name: "Find Location", path: "/find-location", icon: <MapPin size={18} /> },
         { name: "About", path: "/about", icon: <Users size={18} /> },
       ];
     }
@@ -53,9 +52,9 @@ export default function Navbar() {
       default: // user
         return [
           { name: "Home", path: "/", icon: <Activity size={18} /> },
-          { name: "My Cases", path: "/my-cases", icon: <FileText size={18} /> },
-          { name: "Find Location", path: "/find-location", icon: <MapPin size={18} /> },
-          { name: "Upload Photo", path: "/upload-photo", icon: <Search size={18} /> },
+          { name: "My Uploads", path: "/my-cases", icon: <FileText size={18} /> },
+          { name: "All Cases", path: "/cases", icon: <Search size={18} /> },
+          { name: "Upload Photo", path: "/upload-photo", icon: <User size={18} /> },
         ];
     }
   };

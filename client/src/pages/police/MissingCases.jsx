@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import PoliceLayout from "../../components/police/PoliceLayout";
 import { getPoliceCases } from "../../services/policeService";
-import { Search, Eye, Filter, ChevronRight } from "lucide-react";
+import { Search, Filter, ChevronRight, Share2 } from "lucide-react";
 import "../../styles/PoliceDashboard.css";
 
 export default function MissingCases() {
@@ -67,6 +67,7 @@ export default function MissingCases() {
                   <th>Full Name</th>
                   <th>Age</th>
                   <th>Last Seen Location</th>
+                  <th>Shares</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
@@ -81,6 +82,12 @@ export default function MissingCases() {
                       <td className="font-bold text-slate-900">{c.displayName || c.fullName || `Unknown (${c.gender || 'Person'})`}</td>
                       <td>{c.age}</td>
                       <td className="text-slate-500">{c.lastSeenLocation || "N/A"}</td>
+                      <td>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-black uppercase">
+                          <Share2 size={12} />
+                          {c.socialSharing?.totalShares || 0}
+                        </span>
+                      </td>
                       <td>
                         <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase ${
                           c.verificationStatus === 'Matched' ? 'bg-emerald-100 text-emerald-700' : 
@@ -101,7 +108,7 @@ export default function MissingCases() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="6" className="text-center py-10 text-slate-400 font-medium">
+                    <td colSpan="7" className="text-center py-10 text-slate-400 font-medium">
                       No active cases found matching your search.
                     </td>
                   </tr>
@@ -113,4 +120,4 @@ export default function MissingCases() {
       </div>
     </PoliceLayout>
   );
-}
+}

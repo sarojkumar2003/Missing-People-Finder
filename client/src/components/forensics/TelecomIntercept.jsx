@@ -4,6 +4,7 @@ import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from "re
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { lookupIndianNumber, TELECOM_CIRCLES } from "../../data/indianPrefixDB";
+import api from "../../config/apiConfig";
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -64,7 +65,7 @@ const FlyTo = ({ coords }) => {
 
 const TelecomIntercept = () => {
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [phase, setPhase] = useState("idle"); // idle | scanning | result | waitingGps | capturedGps
+  const [phase, setPhase] = useState("idle"); // idle | scanning | result | waitingGps | capturedGps | deniedGps
   const [intelligence, setIntelligence] = useState(null);
   const [log, setLog] = useState([]);
   const [trackingLink, setTrackingLink] = useState("");
@@ -149,39 +150,41 @@ const TelecomIntercept = () => {
   };
 
   const generateTrackingLink = async () => {
-    addLog("GENERATING OSINT TRACKING PAYLOAD...");
+    addLog("GENERATING CONSENT LOCATION REQUEST...");
     try {
-      const res = await fetch("http://localhost:5000/api/tracking/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetPhone: phoneNumber })
-      });
-      const data = await res.json();
+      const res = await api.post("/tracking/generate", { targetPhone: phoneNumber });
+      const data = res.data;
+
       if (data.success) {
         const fullUrl = `${window.location.origin}${data.trackingUrl}`;
         setTrackingLink(fullUrl);
         setTrackingId(data.trackingId);
         setPhase("waitingGps");
-        addLog("GPS TRAP LINK GENERATED. AWAITING TARGET UPLINK...", "success");
+        addLog("CONSENT LINK GENERATED. WAITING FOR LOCATION SHARE...", "success");
 
         pollRef.current = setInterval(async () => {
           try {
-            const statusRes = await fetch(`http://localhost:5000/api/tracking/status/${data.trackingId}`);
-            const statusData = await statusRes.json();
+            const statusRes = await api.get(`/tracking/status/${data.trackingId}`);
+            const statusData = statusRes.data;
+
             if (statusData.session?.status === "CAPTURED" && statusData.session.locationData?.lat) {
               clearInterval(pollRef.current);
               const loc = statusData.session.locationData;
-              addLog("LIVE GPS UPLINK RECEIVED!", "success");
+              addLog("CONSENT GPS LOCATION RECEIVED!", "success");
               addLog(`COORDINATES: ${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}`, "success");
-              addLog(`ACCURACY: ±${Math.round(loc.accuracy || 0)}m`, "success");
+              addLog(`ACCURACY: +/- ${Math.round(loc.accuracy || 0)}m`, "success");
               setGpsData(loc);
               setPhase("capturedGps");
+            } else if (statusData.session?.status === "DENIED") {
+              clearInterval(pollRef.current);
+              addLog("LOCATION PERMISSION WAS DENIED.", "error");
+              setPhase("deniedGps");
             }
           } catch {}
         }, 2000);
       }
     } catch {
-      addLog("SERVER ERROR: Cannot generate link.", "error");
+      addLog("SERVER ERROR: Cannot generate location request.", "error");
     }
   };
 
@@ -217,7 +220,7 @@ const TelecomIntercept = () => {
             </div>
             <div>
               <h3 className="text-xl font-bold text-white">Telecom Intelligence Gateway</h3>
-              <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">TRAI Prefix DB • Live GPS Uplink • Level 4 Access</p>
+              <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">TRAI Prefix DB - Consent GPS Link - Authorized Search</p>
             </div>
           </div>
           {phase !== "idle" && (
@@ -291,19 +294,19 @@ const TelecomIntercept = () => {
               </div>
             )}
 
-            {/* GPS Trap */}
+            {/* Consent GPS request */}
             {(phase === "result") && (
               <button
                 onClick={generateTrackingLink}
                 className="w-full py-3 rounded-xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-3 bg-amber-600/20 border border-amber-500/30 text-amber-400 hover:bg-amber-600/30 transition"
               >
-                <Link size={14} /> DEPLOY GPS UPLINK TRAP
+                <Link size={14} /> GENERATE LOCATION REQUEST LINK
               </button>
             )}
 
             {trackingLink && (
               <div className="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-4 space-y-3">
-                <p className="text-[10px] text-amber-400 font-bold uppercase tracking-widest">GPS Trap Active</p>
+                <p className="text-[10px] text-amber-400 font-bold uppercase tracking-widest">Location Request Active</p>
                 <p className="text-xs text-slate-300 font-mono break-all leading-relaxed">{trackingLink}</p>
                 <button onClick={copyLink} className="w-full py-2 rounded-xl bg-amber-500/10 text-amber-400 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-amber-500/20 transition border border-amber-500/20">
                   {copied ? <><CheckCheck size={12} />COPIED</> : <><Copy size={12} />COPY LINK</>}
@@ -320,7 +323,8 @@ const TelecomIntercept = () => {
                 </div>
               ))}
               {phase === "scanning" && <div className="animate-pulse text-blue-400">_</div>}
-              {phase === "waitingGps" && <div className="animate-pulse text-amber-400">— LISTENING FOR UPLINK —</div>}
+              {phase === "waitingGps" && <div className="animate-pulse text-amber-400">WAITING FOR CONSENT LOCATION SHARE...</div>}
+              {phase === "deniedGps" && <div className="text-red-400">LOCATION PERMISSION DENIED BY RECIPIENT</div>}
             </div>
           </div>
 
@@ -405,6 +409,13 @@ const TelecomIntercept = () => {
                         <span className="text-[9px] font-black uppercase tracking-widest">LIVE GPS CAPTURED • DEVICE LOCATED</span>
                       </div>
                     </>
+                  ) : phase === "deniedGps" ? (
+                    <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-center">
+                      <p className="text-xs font-bold text-red-400 uppercase tracking-widest">Location permission denied</p>
+                      <p className="text-[10px] text-slate-500 mt-2">
+                        The map is still showing only the telecom-region estimate. Exact GPS was not shared.
+                      </p>
+                    </div>
                   ) : (
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -427,8 +438,8 @@ const TelecomIntercept = () => {
                 {phase === "waitingGps" ? (
                   <>
                     <Wifi className="text-amber-500 mx-auto mb-4 animate-pulse" size={56} />
-                    <p className="text-white font-bold text-sm mb-1">GPS Trap Active</p>
-                    <p className="text-[10px] text-slate-500 uppercase tracking-widest">Waiting for target to open link…</p>
+                    <p className="text-white font-bold text-sm mb-1">Location Request Active</p>
+                    <p className="text-[10px] text-slate-500 uppercase tracking-widest">Waiting for the recipient to open the link and allow GPS...</p>
                     <div className="mt-4 flex gap-1">
                       {[0,1,2].map(i => (
                         <div key={i} className="w-2 h-2 rounded-full bg-amber-500 animate-bounce" style={{ animationDelay: `${i * 0.15}s` }}></div>

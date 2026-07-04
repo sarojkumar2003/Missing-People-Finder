@@ -101,3 +101,17 @@ export const getCaseStatus = async (caseId) => {
 
   }
 };
+
+// Track citizen/public social shares for police visibility
+export const trackCaseShare = async (id, platform) => {
+  try {
+    const res = await api.post(`/cases/${id}/share`, {
+      platform,
+      source: "citizen",
+    });
+    return res.data.data;
+  } catch (error) {
+    console.error("Failed to track case share:", error);
+    throw error;
+  }
+};

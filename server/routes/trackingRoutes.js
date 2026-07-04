@@ -4,7 +4,7 @@ const { v4: uuidv4 } = require('uuid');
 const TrackingSession = require('../models/TrackingSession');
 
 // POST /api/tracking/generate
-// Generate a new tracking session and return the unique link
+// Generate a consent-based location request and return the unique link
 router.post('/generate', async (req, res) => {
   try {
     const { targetPhone } = req.body;
@@ -17,7 +17,8 @@ router.post('/generate', async (req, res) => {
     res.json({
       success: true,
       trackingId,
-      trackingUrl: `/alert/verify/${trackingId}`
+      trackingUrl: `/alert/verify/${trackingId}`,
+      message: 'Location consent link generated'
     });
   } catch (err) {
     console.error('Tracking generate error:', err);
@@ -26,25 +27,39 @@ router.post('/generate', async (req, res) => {
 });
 
 // POST /api/tracking/capture/:id
-// Called by the trap page to store GPS + IP data
+// Called by the consent page to store browser GPS + IP metadata
 router.post('/capture/:id', async (req, res) => {
   try {
-    const { lat, lng, accuracy } = req.body;
+    const { lat, lng, accuracy, error, consentMethod } = req.body;
     const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
     const userAgent = req.headers['user-agent'];
+    const hasCoordinates = typeof lat === 'number' && typeof lng === 'number';
 
     const session = await TrackingSession.findOneAndUpdate(
       { trackingId: req.params.id },
       {
-        status: 'CAPTURED',
-        locationData: { lat, lng, accuracy, ip, userAgent, capturedAt: new Date() }
+        status: hasCoordinates ? 'CAPTURED' : 'DENIED',
+        locationData: {
+          lat,
+          lng,
+          accuracy,
+          ip,
+          userAgent,
+          error,
+          consentMethod: consentMethod || 'browser-geolocation',
+          capturedAt: new Date()
+        }
       },
       { new: true }
     );
 
     if (!session) return res.status(404).json({ success: false, message: 'Session not found' });
 
-    res.json({ success: true, message: 'Location captured' });
+    res.json({
+      success: true,
+      message: hasCoordinates ? 'Location captured with consent' : 'Location permission was denied',
+      session
+    });
   } catch (err) {
     console.error('Tracking capture error:', err);
     res.status(500).json({ success: false, message: 'Server error' });

@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const Case = require("../models/Case");
 const Verification = require("../models/Verification");
 const Citizen = require("../models/Citizen");
+const User = require("../models/User");
 
 
 // ======================================

@@ -14,6 +14,7 @@ import {
   Globe,
   Cpu,
   Monitor,
+  Phone,
   MapPin,
   Crosshair
 } from "lucide-react";

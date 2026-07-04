@@ -133,6 +133,35 @@ const caseSchema = new mongoose.Schema(
       phone: String,
       address: String,
     },
+
+    socialSharing: {
+      totalShares: { type: Number, default: 0 },
+      platforms: {
+        native: { type: Number, default: 0 },
+        whatsapp: { type: Number, default: 0 },
+        facebook: { type: Number, default: 0 },
+        twitter: { type: Number, default: 0 },
+        copy: { type: Number, default: 0 },
+        other: { type: Number, default: 0 },
+      },
+      lastSharedAt: { type: Date, default: null },
+      shareEvents: [
+        {
+          platform: {
+            type: String,
+            enum: ["native", "whatsapp", "facebook", "twitter", "copy", "other"],
+            default: "other",
+          },
+          sharedAt: { type: Date, default: Date.now },
+          sharedBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null,
+          },
+          source: { type: String, default: "citizen" },
+        },
+      ],
+    },
   },
   { 
     timestamps: true,

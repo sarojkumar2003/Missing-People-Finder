@@ -15,13 +15,22 @@ import {
   ArrowLeft,
   ChevronRight,
   Fingerprint,
-  Printer
+  Printer,
+  Share2
 } from "lucide-react";
 import { getPoliceCaseById, updateCaseStatus as apiUpdateStatus } from "../../services/policeService";
 import MissingPoster from "../../components/MissingPoster";
 
 const API_URL = "http://localhost:5000";
 const getPhotoUrl = (photo) => photo ? (photo.startsWith("http") ? photo : `${API_URL}${photo}`) : null;
+const SHARE_LABELS = {
+  native: "Device Share",
+  whatsapp: "WhatsApp",
+  facebook: "Facebook",
+  twitter: "X",
+  copy: "Copied Link",
+  other: "Other",
+};
 
 export default function CaseDetails() {
   const { id } = useParams();
@@ -366,6 +375,65 @@ export default function CaseDetails() {
                 </div>
               </div>
             )}
+
+            <div className="bg-white rounded-[2rem] p-8 border border-slate-200 shadow-sm">
+              <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                <Share2 size={16} /> Social Post Tracking
+              </h3>
+
+              <div className="flex items-end justify-between mb-6">
+                <div>
+                  <p className="text-4xl font-black text-slate-900">
+                    {caseData.socialSharing?.totalShares || 0}
+                  </p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                    Total Shares
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">
+                    Last Shared
+                  </p>
+                  <p className="text-xs font-black text-slate-700">
+                    {caseData.socialSharing?.lastSharedAt
+                      ? new Date(caseData.socialSharing.lastSharedAt).toLocaleString()
+                      : "Not yet shared"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                {Object.entries(SHARE_LABELS).map(([platform, label]) => (
+                  <div key={platform} className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-500">{label}</span>
+                    <span className="font-black text-slate-900">
+                      {caseData.socialSharing?.platforms?.[platform] || 0}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 pt-6 border-t border-slate-100">
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3">
+                  Recent Activity
+                </p>
+                <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
+                  {(caseData.socialSharing?.shareEvents || []).slice(-6).reverse().map((event) => (
+                    <div key={event._id || `${event.platform}-${event.sharedAt}`} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs">
+                      <span className="font-bold text-slate-600">
+                        {SHARE_LABELS[event.platform] || "Other"}
+                      </span>
+                      <span className="font-mono text-[10px] text-slate-400">
+                        {new Date(event.sharedAt).toLocaleString()}
+                      </span>
+                    </div>
+                  ))}
+                  {(!caseData.socialSharing?.shareEvents || caseData.socialSharing.shareEvents.length === 0) && (
+                    <p className="text-xs font-bold text-slate-300 uppercase">No social shares recorded</p>
+                  )}
+                </div>
+              </div>
+            </div>
 
 
             <button 

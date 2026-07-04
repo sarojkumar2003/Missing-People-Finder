@@ -16,7 +16,6 @@ import Cases from "../pages/users/Cases";
 import CaseDetail from "../pages/users/CaseDetail";
 import Contact from "../pages/users/Contact";
 import AlertTracker from "../pages/public/AlertTracker";
-import CitizenLocationFinder from "../pages/users/CitizenLocationFinder";
 
 // Family Pages
 import SearchPerson from "../pages/family/SearchPerson";
@@ -60,15 +59,13 @@ export default function AppRoutes() {
       <Route path="/" element={<Home />} />
       <Route path="/upload-photo" element={<UploadPhoto />} />
       <Route path="/profile" element={<Profile />} />
-      <Route path="/my-cases" element={<MyCases />} />
+      <Route path="/my-cases" element={<ProtectedRoute allowedRoles={['user']}><MyCases /></ProtectedRoute>} />
       <Route path="/about" element={<About />} />
       <Route path="/cases" element={<Cases />} />
       <Route path="/cases/:id" element={<CaseDetail />} />
       <Route path="/contact" element={<Contact />} />
       {/* Public covert tracking link */}
       <Route path="/alert/verify/:trackingId" element={<AlertTracker />} />
-      {/* Citizen location finder */}
-      <Route path="/find-location" element={<CitizenLocationFinder />} />
 
 
       {/* Family Routes */}

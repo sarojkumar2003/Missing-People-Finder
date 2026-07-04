@@ -4,6 +4,7 @@ import { getCaseById } from "../../services/caseService";
 import { ArrowLeft, User, MapPin, Calendar, Phone, FileText, Shield, Maximize, Printer } from "lucide-react";
 import PhotoLightbox from "../../components/PhotoLightbox";
 import MissingPoster from "../../components/MissingPoster";
+import CaseShareActions from "../../components/CaseShareActions";
 
 const API_URL = "http://localhost:5000";
 
@@ -139,6 +140,15 @@ export default function CaseDetail() {
               <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 border border-blue-100 text-xs font-mono font-bold tracking-tight">
                 ID: {caseData._id}
               </span>
+            </div>
+
+            <div className="mb-8">
+              <CaseShareActions
+                caseData={caseData}
+                onTracked={(socialSharing) =>
+                  setCaseData((current) => ({ ...current, socialSharing }))
+                }
+              />
             </div>
 
             <div className="grid sm:grid-cols-2 gap-6 mb-8">

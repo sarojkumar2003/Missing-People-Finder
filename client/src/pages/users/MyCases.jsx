@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getCases } from "../../services/caseService";
+import { getMyCases } from "../../services/caseService";
 import { Search, MapPin, User, ChevronRight, Activity } from "lucide-react";
 import PhotoLightbox from "../../components/PhotoLightbox";
 
@@ -16,11 +16,11 @@ export default function MyCases() {
   useEffect(() => {
     const fetchCases = async () => {
       try {
-        const data = await getCases();
+        const data = await getMyCases();
         const sorted = [...data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         setCases(sorted);
       } catch (error) {
-        console.error("Failed to fetch cases");
+        console.error("Failed to fetch my cases");
       } finally {
         setLoading(false);
       }
@@ -46,16 +46,24 @@ export default function MyCases() {
               My Reported Cases
             </h1>
             <p className="mt-2 text-slate-600 max-w-xl">
-              Browse all active missing person cases in the registry. Contact authorities if you recognize anyone.
+              Review the cases and photos uploaded from your citizen account.
             </p>
           </div>
 
-          <Link
-            to="/upload-details"
-            className="shrink-0 px-5 py-2.5 bg-slate-900 text-white font-medium rounded-lg hover:bg-slate-800 transition shadow-sm"
-          >
-            Report Missing Person
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link
+              to="/cases"
+              className="shrink-0 px-5 py-2.5 bg-white text-slate-800 border border-slate-200 font-medium rounded-lg hover:bg-slate-100 transition shadow-sm"
+            >
+              View All Cases
+            </Link>
+            <Link
+              to="/upload-details"
+              className="shrink-0 px-5 py-2.5 bg-slate-900 text-white font-medium rounded-lg hover:bg-slate-800 transition shadow-sm"
+            >
+              Report Missing Person
+            </Link>
+          </div>
         </div>
 
         {/* Dynamic State Rendering */}
@@ -67,8 +75,8 @@ export default function MyCases() {
         ) : cases.length === 0 ? (
           <div className="text-center py-24 bg-white rounded-2xl border border-slate-200 shadow-sm">
             <Search className="mx-auto text-slate-300 mb-4" size={48} />
-            <h3 className="text-xl font-bold text-slate-800">No Cases Found</h3>
-            <p className="text-slate-500 mt-2">There are currently no cases to display.</p>
+            <h3 className="text-xl font-bold text-slate-800">No Uploaded Cases Found</h3>
+            <p className="text-slate-500 mt-2">Cases you report while logged in will appear here with the uploaded photo.</p>
           </div>
         ) : (
 

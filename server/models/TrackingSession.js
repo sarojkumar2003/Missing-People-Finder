@@ -12,7 +12,7 @@ const trackingSessionSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['PENDING', 'CAPTURED'],
+    enum: ['PENDING', 'CAPTURED', 'DENIED'],
     default: 'PENDING'
   },
   locationData: {
@@ -21,7 +21,9 @@ const trackingSessionSchema = new mongoose.Schema({
     accuracy: { type: Number },
     ip: { type: String },
     userAgent: { type: String },
-    capturedAt: { type: Date }
+    capturedAt: { type: Date },
+    error: { type: String },
+    consentMethod: { type: String }
   }
 }, { timestamps: true });
 
